@@ -18,6 +18,7 @@ import {
   clientOrigin,
 } from "./config.js";
 import { initialize, getDoc, db } from "./db.js";
+import { pruneSecurity } from "./security.js";
 import { api, mediaRouter } from "./api.js";
 import { session } from "./session.js";
 import { getLanguage, publicRoutes } from "../../shared/routes.js";
@@ -229,6 +230,11 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   res.status(500).json({ error: "SERVER_ERROR" });
 });
 await initialize();
+setInterval(() => {
+  void pruneSecurity().catch(() =>
+    console.error("Security maintenance failed"),
+  );
+}, 60 * 60_000).unref();
 const port = Number(process.env.PORT || 3000);
 app.listen(port, production ? "0.0.0.0" : "127.0.0.1", () =>
   console.log("Veronika Violin API listening on http://localhost:" + port),

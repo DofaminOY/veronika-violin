@@ -26,13 +26,14 @@ export async function initialize() {
       );
     else {
       await db.admin.create({
-        data: { email, passwordHash: hashPassword(password) },
+        data: { email, passwordHash: await hashPassword(password) },
       });
       console.log(
         "Studio owner account initialized. Enable 2FA in Studio > Sicherheit.",
       );
     }
   }
+  await (await import("./security.js")).initializeSecurity();
   await db.session.deleteMany({ where: { expiresAt: { lt: new Date() } } });
 }
 export async function getDoc(

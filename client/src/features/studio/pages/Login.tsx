@@ -55,13 +55,12 @@ export function Login() {
         </label>
         <label>
           {needsCode
-            ? "Authenticator-Code *"
-            : "Authenticator-Code (falls aktiviert)"}
+            ? "Authenticator- oder Wiederherstellungscode *"
+            : "Authenticator- oder Wiederherstellungscode (falls aktiviert)"}
           <input
             name="code"
-            inputMode="numeric"
-            pattern="[0-9]{6}"
-            maxLength={6}
+            pattern="([0-9]{6}|[A-Fa-f0-9]{32})"
+            maxLength={32}
             required={needsCode}
             autoComplete="one-time-code"
           />

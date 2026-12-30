@@ -16,7 +16,7 @@ import {
   hashPassword,
   verifyPassword,
   newTotpSecret,
-  verifyTotp,
+  totpCounter,
 } from "../../shared/auth.js";
 import {
   bookingSchema,
@@ -30,11 +30,24 @@ import {
 import { dataDir, maxUpload, production } from "./config.js";
 import { serveMedia, uploadMedia, deleteOrphan } from "./storage.js";
 import { notifyBooking, mailConfigured } from "./mail.js";
+import type { Admin } from "@prisma/client";
+import {
+  audit,
+  throttle,
+  encryptSecret,
+  decryptSecret,
+  consumeFactor,
+  recoverySet,
+} from "./security.js";
 export const api = Router();
 api.use(sameOrigin);
+api.use("/admin", (_req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
+  next();
+});
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 10,
+  limit: 60,
   standardHeaders: "draft-8",
   legacyHeaders: false,
   message: { error: "TOO_MANY_ATTEMPTS" },
@@ -53,11 +66,11 @@ const uploadLimiter = rateLimit({
   legacyHeaders: false,
   message: { error: "RATE_LIMIT" },
 });
-const dummy = hashPassword("not-a-real-user-credential");
+const dummy = await hashPassword("not-a-real-user-credential");
 const loginSchema = z.object({
   email: z.email().max(200),
   password: z.string().min(1).max(200),
-  code: z.string().max(6).optional(),
+  code: z.string().max(32).optional(),
 });
 api.get("/public", async (_req, res) => {
   res.setHeader("Cache-Control", "no-cache");
@@ -116,24 +129,38 @@ api.post("/admin/login", authLimiter, async (req, res) => {
     return;
   }
   const { email, password, code } = parsed.data;
-  const a = await db.admin.findUnique({
-    where: { email: email.toLowerCase() },
-  });
-  const ok = verifyPassword(password, a?.passwordHash || dummy);
+  const normalized = email.trim().toLowerCase();
+  if (!(await throttle(req, res, normalized))) return;
+  const a = await db.admin.findUnique({ where: { email: normalized } });
+  const ok = await verifyPassword(password, a?.passwordHash || dummy);
   if (!a || !ok) {
+    await audit("LOGIN_FAILED");
     res.status(401).json({ error: "INVALID_LOGIN" });
+    return;
+  }
+  if (production && !a.totpSecret) {
+    await audit("MFA_ENROLLMENT_REQUIRED");
+    res.status(403).json({ error: "MFA_ENROLLMENT_REQUIRED" });
     return;
   }
   if (a.totpSecret && !code) {
     res.status(401).json({ error: "TOTP_REQUIRED" });
     return;
   }
-  if (a.totpSecret && !verifyTotp(a.totpSecret, code || "")) {
+  if (a.totpSecret && !(await consumeFactor(a, code || ""))) {
+    await audit("MFA_FAILED");
     res.status(401).json({ error: "INVALID_CODE" });
     return;
   }
+  if (!a.passwordHash.startsWith("s2:")) {
+    await db.admin.updateMany({
+      where: { id: a.id, passwordHash: a.passwordHash },
+      data: { passwordHash: await hashPassword(password) },
+    });
+  }
   await destroySession(req, res);
   const csrf = await createSession(res, a.id);
+  await audit("LOGIN_SUCCESS");
   res.json({ email: a.email, csrf, twoFactor: Boolean(a.totpSecret) });
 });
 api.get("/admin/session", async (req, res) => {
@@ -156,6 +183,7 @@ api.use("/admin", (_req, res, next) => {
 });
 api.post("/admin/logout", async (req, res) => {
   await destroySession(req, res);
+  await audit("LOGOUT");
   res.json({ ok: true });
 });
 api.get("/admin/draft", async (_req, res) => {
@@ -284,14 +312,10 @@ api.get("/admin/settings", (_req, res) => {
   });
 });
 api.post("/admin/security/setup", authLimiter, async (req, res) => {
-  const a = res.locals.admin as {
-    id: string;
-    email: string;
-    totpSecret: string | null;
-    passwordHash: string;
-  };
+  const a = res.locals.admin as Admin;
+  if (!(await throttle(req, res, a.id, "security"))) return;
   const p = z.object({ password: z.string().max(200) }).safeParse(req.body);
-  if (!p.success || !verifyPassword(p.data.password, a.passwordHash)) {
+  if (!p.success || !(await verifyPassword(p.data.password, a.passwordHash))) {
     res.status(401).json({ error: "INVALID_PASSWORD" });
     return;
   }
@@ -300,7 +324,13 @@ api.post("/admin/security/setup", authLimiter, async (req, res) => {
     return;
   }
   const secret = newTotpSecret();
-  await db.admin.update({ where: { id: a.id }, data: { pendingTotp: secret } });
+  await db.admin.update({
+    where: { id: a.id },
+    data: {
+      pendingTotp: encryptSecret(secret, a.id),
+      pendingTotpExpiresAt: new Date(Date.now() + 10 * 60_000),
+    },
+  });
   const uri =
     "otpauth://totp/" +
     encodeURIComponent("Veronika Studio:" + a.email) +
@@ -312,56 +342,132 @@ api.post("/admin/security/setup", authLimiter, async (req, res) => {
   res.json({ secret, qr: await QRCode.toDataURL(uri) });
 });
 api.post("/admin/security/enable", authLimiter, async (req, res) => {
-  const a = res.locals.admin as {
-    id: string;
-    pendingTotp: string | null;
-    totpSecret: string | null;
-  };
+  const a = res.locals.admin as Admin;
+  if (!(await throttle(req, res, a.id, "security"))) return;
   const p = z.object({ code: z.string().regex(/^\d{6}$/) }).safeParse(req.body);
-  if (
-    !p.success ||
-    !a.pendingTotp ||
-    a.totpSecret ||
-    !verifyTotp(a.pendingTotp, p.data.code)
-  ) {
+  const counter =
+    p.success &&
+    a.pendingTotp &&
+    a.pendingTotpExpiresAt &&
+    a.pendingTotpExpiresAt > new Date() &&
+    !a.totpSecret
+      ? totpCounter(decryptSecret(a.pendingTotp, a.id), p.data.code)
+      : null;
+  if (counter === null) {
     res.status(400).json({ error: "INVALID_CODE" });
     return;
   }
-  await db.admin.update({
-    where: { id: a.id },
-    data: { totpSecret: a.pendingTotp, pendingTotp: null },
+  const { codes, rows } = recoverySet(a.id);
+  const enabled = await db.$transaction(async (tx) => {
+    const changed = await tx.admin.updateMany({
+      where: {
+        id: a.id,
+        totpSecret: null,
+        pendingTotp: a.pendingTotp,
+        pendingTotpExpiresAt: { gt: new Date() },
+      },
+      data: {
+        totpSecret: a.pendingTotp,
+        pendingTotp: null,
+        pendingTotpExpiresAt: null,
+        lastTotpCounter: counter,
+      },
+    });
+    if (!changed.count) return false;
+    await tx.recoveryCode.deleteMany({ where: { adminId: a.id } });
+    await tx.recoveryCode.createMany({ data: rows });
+    await tx.session.deleteMany({ where: { adminId: a.id } });
+    return true;
   });
-  await db.session.deleteMany({ where: { adminId: a.id } });
+  if (!enabled) {
+    res.status(409).json({ error: "INVALID_CODE" });
+    return;
+  }
   await destroySession(req, res);
-  res.json({ ok: true });
+  await audit("MFA_ENABLED");
+  res.json({ ok: true, codes });
 });
 api.post("/admin/security/password", authLimiter, async (req, res) => {
-  const a = res.locals.admin as {
-    id: string;
-    passwordHash: string;
-    totpSecret: string | null;
-  };
+  const a = res.locals.admin as Admin;
+  if (!(await throttle(req, res, a.id, "security"))) return;
   const p = z
     .object({
       current: z.string().max(200),
       next: z.string().min(14).max(200),
-      code: z.string().max(6).optional(),
+      code: z.string().max(32).optional(),
     })
     .safeParse(req.body);
   if (
     !p.success ||
-    !verifyPassword(p.data.current, a.passwordHash) ||
-    (a.totpSecret && !verifyTotp(a.totpSecret, p.data.code || ""))
+    !(await verifyPassword(p.data.current, a.passwordHash)) ||
+    (a.totpSecret && !(await consumeFactor(a, p.data.code || "")))
   ) {
     res.status(400).json({ error: "INVALID_PASSWORD_OR_CODE" });
     return;
   }
-  await db.admin.update({
-    where: { id: a.id },
-    data: { passwordHash: hashPassword(p.data.next) },
-  });
-  await db.session.deleteMany({ where: { adminId: a.id } });
+  await db.$transaction([
+    db.admin.update({
+      where: { id: a.id },
+      data: { passwordHash: await hashPassword(p.data.next) },
+    }),
+    db.session.deleteMany({ where: { adminId: a.id } }),
+  ]);
   await destroySession(req, res);
+  await audit("PASSWORD_CHANGED");
+  res.json({ ok: true });
+});
+api.post("/admin/security/recovery", authLimiter, async (req, res) => {
+  const a = res.locals.admin as Admin;
+  if (!(await throttle(req, res, a.id, "security"))) return;
+  const p = z
+    .object({
+      password: z.string().max(200),
+      code: z.string().regex(/^\d{6}$/),
+    })
+    .safeParse(req.body);
+  if (
+    !p.success ||
+    !(await verifyPassword(p.data.password, a.passwordHash)) ||
+    !(await consumeFactor(a, p.data.code, false))
+  ) {
+    res.status(400).json({ error: "INVALID_PASSWORD_OR_CODE" });
+    return;
+  }
+  const { codes, rows } = recoverySet(a.id);
+  await db.$transaction([
+    db.recoveryCode.deleteMany({ where: { adminId: a.id } }),
+    db.recoveryCode.createMany({ data: rows }),
+  ]);
+  await audit("RECOVERY_CODES_REGENERATED");
+  res.json({ codes });
+});
+api.get("/admin/security/events", async (_req, res) => {
+  const a = res.locals.admin as Admin;
+  const events = await db.securityEvent.findMany({
+    orderBy: { createdAt: "desc" },
+    take: 50,
+    select: { id: true, type: true, createdAt: true },
+  });
+  const recoveryRemaining = await db.recoveryCode.count({
+    where: { adminId: a.id },
+  });
+  const activeSessions = await db.session.count({
+    where: {
+      adminId: a.id,
+      expiresAt: { gt: new Date() },
+      lastSeenAt: { gt: new Date(Date.now() - 30 * 60_000) },
+    },
+  });
+  res.json({ events, recoveryRemaining, activeSessions });
+});
+api.post("/admin/security/revoke-other", async (_req, res) => {
+  await db.session.deleteMany({
+    where: {
+      adminId: res.locals.admin.id,
+      tokenHash: { not: res.locals.session.tokenHash },
+    },
+  });
+  await audit("OTHER_SESSIONS_REVOKED");
   res.json({ ok: true });
 });
 export const mediaRouter = Router();

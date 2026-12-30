@@ -18,9 +18,36 @@ export function Security() {
   const auth = useAppSelector((s) => s.studio.auth)!;
   const dispatch = useAppDispatch();
   const { data: settings } = api.useSettingsQuery();
-  const [setup] = api.useSetup2faMutation(),
-    [enable] = api.useEnable2faMutation(),
-    [password] = api.usePasswordMutation();
+  const [password] = api.usePasswordMutation();
+  const { data: security, refetch } = api.useSecurityEventsQuery();
+  const [revokeOther] = api.useRevokeOtherMutation();
+  const [codes, setCodes] = useState<string[]>([]);
+  const [mustRelogin, setMustRelogin] = useState(false);
+  const [busy, setBusy] = useState(false);
+  async function sensitive<T>(route: string, body: object): Promise<T> {
+    setBusy(true);
+    try {
+      const response = await fetch(`/api/admin/security/${route}`, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": auth.csrf,
+        },
+        body: JSON.stringify(body),
+        cache: "no-store",
+      });
+      const result = await response.json();
+      if (!response.ok) throw { data: result };
+      return result as T;
+    } finally {
+      setBusy(false);
+    }
+  }
+  function logoutLocal() {
+    dispatch(setAuth(null));
+    dispatch(api.util.resetApiState());
+  }
   const [qr, setQR] = useState<{ secret: string; qr: string } | null>(null),
     [notice, setNotice] = useState(""),
     [err, setErr] = useState(false);
@@ -28,6 +55,31 @@ export function Security() {
     setErr(true);
     setNotice(message(errorCode(e)));
   };
+  if (codes.length)
+    return (
+      <Panel title="Wiederherstellungscodes – einmalige Anzeige">
+        <p>
+          Speichern Sie diese Codes an einem sicheren Ort, getrennt vom
+          Passwort. Jeder Code funktioniert genau einmal zusammen mit Ihrem
+          Passwort.
+        </p>
+        <pre
+          className={styles["secret"]}
+          style={{ whiteSpace: "pre-wrap", lineHeight: 1.9 }}
+        >
+          {codes.join("\n")}
+        </pre>
+        <AdminButton
+          onClick={() => {
+            setCodes([]);
+            if (mustRelogin) logoutLocal();
+            else void refetch();
+          }}
+        >
+          Gespeichert – {mustRelogin ? "erneut anmelden" : "schließen"}
+        </AdminButton>
+      </Panel>
+    );
   return (
     <>
       <PageTitle
@@ -74,9 +126,9 @@ export function Security() {
                 try {
                   const f = new FormData(e.currentTarget);
                   setQR(
-                    await setup({
+                    await sensitive<{ secret: string; qr: string }>("setup", {
                       password: String(f.get("password")),
-                    }).unwrap(),
+                    }),
                   );
                   setNotice("");
                 } catch (err) {
@@ -93,7 +145,7 @@ export function Security() {
                   autoComplete="current-password"
                 />
               </label>
-              <AdminButton type="submit">
+              <AdminButton type="submit" disabled={busy}>
                 <ShieldCheck size={18} /> QR-Code erstellen
               </AdminButton>
             </form>
@@ -104,9 +156,13 @@ export function Security() {
                 e.preventDefault();
                 const f = new FormData(e.currentTarget);
                 try {
-                  await enable({ code: String(f.get("code")) }).unwrap();
-                  dispatch(setAuth(null));
-                  dispatch(api.util.resetApiState());
+                  const result = await sensitive<{ codes: string[] }>(
+                    "enable",
+                    { code: String(f.get("code")) },
+                  );
+                  setQR(null);
+                  setCodes(result.codes);
+                  setMustRelogin(true);
                 } catch (err) {
                   handle(err);
                 }
@@ -123,9 +179,89 @@ export function Security() {
                   required
                 />
               </label>
-              <AdminButton type="submit">2FA aktivieren</AdminButton>
+              <AdminButton type="submit" disabled={busy}>
+                2FA aktivieren
+              </AdminButton>
             </form>
           )}
+        </Panel>
+      )}
+      <Panel title="Sitzungen & Sicherheitsprotokoll">
+        <p>
+          Aktive Sitzungen: {security?.activeSessions ?? "—"}. Automatische
+          Abmeldung nach 30 Minuten ohne Aktivität oder spätestens nach 12
+          Stunden.
+        </p>
+        <AdminButton
+          onClick={async () => {
+            try {
+              await revokeOther().unwrap();
+              setErr(false);
+              setNotice("Andere Sitzungen beendet.");
+            } catch (e) {
+              handle(e);
+            }
+          }}
+        >
+          Andere Sitzungen beenden
+        </AdminButton>
+        <p>Letzte Sicherheitsereignisse (90 Tage):</p>
+        {security?.events.map((event) => (
+          <div className="admin-list-row" key={event.id}>
+            <span>{event.type}</span>
+            <span>{new Date(event.createdAt).toLocaleString("de-DE")}</span>
+          </div>
+        ))}
+      </Panel>
+      {auth.twoFactor && (
+        <Panel title="Wiederherstellungscodes">
+          <p>
+            Verbleibende Codes: {security?.recoveryRemaining ?? "—"}. Neue Codes
+            machen alle alten Codes ungültig. Verwenden Sie einen frischen
+            Authenticator-Code.
+          </p>
+          <form
+            className="studio-form"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const f = new FormData(e.currentTarget);
+              try {
+                const result = await sensitive<{ codes: string[] }>(
+                  "recovery",
+                  {
+                    password: String(f.get("password")),
+                    code: String(f.get("code")),
+                  },
+                );
+                setCodes(result.codes);
+              } catch (e) {
+                handle(e);
+              }
+            }}
+          >
+            <label>
+              Aktuelles Passwort
+              <input
+                type="password"
+                name="password"
+                autoComplete="current-password"
+                required
+              />
+            </label>
+            <label>
+              Authenticator-Code
+              <input
+                name="code"
+                inputMode="numeric"
+                pattern="[0-9]{6}"
+                autoComplete="one-time-code"
+                required
+              />
+            </label>
+            <AdminButton type="submit" disabled={busy}>
+              Neue Codes erstellen
+            </AdminButton>
+          </form>
         </Panel>
       )}
       <Panel title="Passwort ändern">
@@ -177,7 +313,9 @@ export function Security() {
               />
             </label>
           )}
-          <AdminButton type="submit">Passwort ändern</AdminButton>
+          <AdminButton type="submit" disabled={busy}>
+            Passwort ändern
+          </AdminButton>
         </form>
       </Panel>
     </>

@@ -152,3 +152,8 @@ Swagger/outbox, full automated browser E2E, encrypted TOTP secret-at-rest with K
 `scripts/smoke.mjs`: лише на новій ізольованій тестовій базі, з ADMIN_EMAIL/ADMIN_PASSWORD і NODE_ENV=production у середовищі. Тест навмисно публікує **тестові** legal texts і активує TOTP; ніколи не запускайте проти робочої бази. CI створює окрему БД.
 
 Файли .env, data, тестові бази, node_modules і dist не входять до архіву. Source code і package-lock включено для відтворюваного встановлення.
+
+
+## Security upgrade v0.4
+
+See [UPDATE_v0.4.md](UPDATE_v0.4.md). Existing owners keep the same password and database. Production requires HTTPS and enrolled TOTP; configure 2FA locally before deploying the database and its encryption key. Do not copy `.env.example` over an existing `.env`.

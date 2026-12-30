@@ -1,5 +1,5 @@
 import { renderToString } from "react-dom/server";
-import { StaticRouter } from "react-router-dom/server.js";
+import { StaticRouter } from "react-router-dom";
 import { Provider } from "react-redux";
 import { makeStore, type InitialState } from "./store/store";
 import { App } from "./App";

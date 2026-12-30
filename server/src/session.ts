@@ -3,7 +3,8 @@ import type { Request, Response, NextFunction } from "express";
 import { db } from "./db.js";
 import { newToken } from "../../shared/auth.js";
 import { secureCookie, appOrigin, clientOrigin, production } from "./config.js";
-const cookieName = "vv_session";
+const cookieName = secureCookie ? "__Host-vv_session" : "vv_session";
+const idle = 30 * 60 * 1000;
 const ttl = 12 * 60 * 60 * 1000;
 const hash = (token: string) =>
   createHash("sha256").update(token).digest("hex");
@@ -15,6 +16,7 @@ export async function createSession(res: Response, adminId: string) {
       tokenHash: hash(token),
       adminId,
       csrf,
+      lastSeenAt: new Date(),
       expiresAt: new Date(Date.now() + ttl),
     },
   });
@@ -30,10 +32,28 @@ export async function createSession(res: Response, adminId: string) {
 export const session = async (req: Request) => {
   const token = req.cookies?.[cookieName];
   if (typeof token !== "string" || token.length > 100) return null;
-  return db.session.findFirst({
-    where: { tokenHash: hash(token), expiresAt: { gt: new Date() } },
+  const now = new Date();
+  const found = await db.session.findFirst({
+    where: {
+      tokenHash: hash(token),
+      expiresAt: { gt: now },
+      lastSeenAt: { gt: new Date(now.getTime() - idle) },
+    },
     include: { admin: true },
   });
+  if (!found || (production && !found.admin.totpSecret)) return null;
+  if (now.getTime() - found.lastSeenAt.getTime() >= 60_000) {
+    const touched = await db.session.updateMany({
+      where: {
+        tokenHash: found.tokenHash,
+        expiresAt: { gt: now },
+        lastSeenAt: { gt: new Date(now.getTime() - idle) },
+      },
+      data: { lastSeenAt: now },
+    });
+    if (!touched.count) return null;
+  }
+  return found;
 };
 export async function destroySession(req: Request, res: Response) {
   const token = req.cookies?.[cookieName];

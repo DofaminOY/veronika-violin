@@ -12,8 +12,12 @@ export const message = (code: string): string =>
     MEDIA_IN_USE:
       "Medium wird noch im Entwurf oder in der veröffentlichten Website verwendet.",
     INVALID_LOGIN: "E-Mail oder Passwort ist falsch.",
-    INVALID_CODE: "Sicherheitscode ist falsch.",
-    TOTP_REQUIRED: "Bitte geben Sie den 6-stelligen Authenticator-Code ein.",
+    INVALID_CODE:
+      "Sicherheitscode ungültig, abgelaufen oder bereits verwendet. Bitte neuen Code abwarten.",
+    MFA_ENROLLMENT_REQUIRED:
+      "2FA muss vor dem Produktionsbetrieb lokal eingerichtet werden.",
+    TOTP_REQUIRED:
+      "Bitte geben Sie den Authenticator- oder Wiederherstellungscode ein.",
     TOO_MANY_ATTEMPTS: "Zu viele Versuche. Bitte später erneut versuchen.",
     INVALID_PASSWORD: "Passwort ist falsch.",
     INVALID_PASSWORD_OR_CODE: "Passwort oder Sicherheitscode falsch.",

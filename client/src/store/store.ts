@@ -13,6 +13,7 @@ export type { Auth } from "./studioSlice";
 export type { InitialState } from "./siteSlice";
 export const makeStore = (initial: InitialState) =>
   configureStore({
+    devTools: false,
     reducer: {
       site: site.reducer,
       studio: studio.reducer,

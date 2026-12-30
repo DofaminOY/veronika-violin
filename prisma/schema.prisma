@@ -16,6 +16,9 @@ model Admin {
   passwordHash String
   totpSecret   String?
   pendingTotp  String?
+  pendingTotpExpiresAt DateTime?
+  lastTotpCounter Int @default(-1)
+  recoveryCodes RecoveryCode[]
   sessions     Session[]
 }
 model Session {
@@ -24,7 +27,9 @@ model Session {
   admin     Admin     @relation(fields: [adminId], references: [id], onDelete: Cascade)
   expiresAt DateTime
   csrf      String
+  lastSeenAt DateTime @default(dbgenerated("'1970-01-01 00:00:00'"))
   @@index([expiresAt])
+  @@index([adminId])
 }
 model MediaFile {
   id        String   @id
@@ -48,6 +53,25 @@ model Booking {
   language  String
   status    String   @default("new")
   emailState String   @default("not_configured")
+  createdAt DateTime @default(now())
+  @@index([createdAt])
+}
+
+model RecoveryCode {
+  digest String @id
+  adminId String
+  admin Admin @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  @@index([adminId])
+}
+model AuthAttempt {
+  key String @id
+  count Int
+  expiresAt DateTime
+  @@index([expiresAt])
+}
+model SecurityEvent {
+  id String @id @default(cuid())
+  type String
   createdAt DateTime @default(now())
   @@index([createdAt])
 }

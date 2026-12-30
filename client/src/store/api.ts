@@ -18,7 +18,7 @@ export const api = createApi({
       return headers;
     },
   }),
-  tagTypes: ["Draft", "Bookings", "Files", "Settings"],
+  tagTypes: ["Draft", "Bookings", "Files", "Settings", "Security"],
   endpoints: (b) => ({
     session: b.query<Auth, void>({ query: () => "admin/session" }),
     login: b.mutation<Auth, { email: string; password: string; code?: string }>(
@@ -82,11 +82,17 @@ export const api = createApi({
       { mailConfigured: boolean; storage: string; production: boolean },
       void
     >({ query: () => "admin/settings", providesTags: ["Settings"] }),
-    setup2fa: b.mutation<{ secret: string; qr: string }, { password: string }>({
-      query: (body) => ({ url: "admin/security/setup", method: "POST", body }),
-    }),
-    enable2fa: b.mutation<{ ok: true }, { code: string }>({
-      query: (body) => ({ url: "admin/security/enable", method: "POST", body }),
+    securityEvents: b.query<
+      {
+        events: { id: string; type: string; createdAt: string }[];
+        recoveryRemaining: number;
+        activeSessions: number;
+      },
+      void
+    >({ query: () => "admin/security/events", providesTags: ["Security"] }),
+    revokeOther: b.mutation<{ ok: true }, void>({
+      query: () => ({ url: "admin/security/revoke-other", method: "POST" }),
+      invalidatesTags: ["Security"],
     }),
     password: b.mutation<
       { ok: true },

@@ -14,12 +14,15 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
+      - name: Dependency audit
+        run: npm audit --audit-level=high
       - run: npm run db:generate
       - run: npm test
       - run: npm run build
       - name: Prisma migration
         run: |
           mkdir -p data
+          touch data/ci.db
           DATABASE_URL="file:$PWD/data/ci.db" npm run db:deploy
       - name: HTTP smoke test
         env:
@@ -30,11 +33,29 @@ jobs:
           APP_ORIGIN: http://localhost:3000
           PUBLIC_URL: http://localhost:3000
           COOKIE_SECURE: "false"
-          NODE_ENV: production
+          NODE_ENV: development
+          VV_SSR_DEV: "1"
+          REQUIRE_LEGAL_FOR_PUBLISH: "true"
         run: |
           node dist/node/server/src/index.js > /tmp/veronika.log 2>&1 &
           trap 'kill $! || true' EXIT
           node scripts/smoke.mjs
+      - name: Production security and SSR
+        env:
+          DATABASE_URL: file:${{ github.workspace }}/data/ci-prod.db
+          DATA_DIR: ./data/ci-prod
+          ADMIN_EMAIL: owner@example.test
+          ADMIN_PASSWORD: CI-Only-Test-Password-21
+          APP_ORIGIN: https://localhost:3000
+          PUBLIC_URL: https://localhost:3000
+          COOKIE_SECURE: "true"
+          NODE_ENV: production
+        run: |
+          touch data/ci-prod.db
+          npm run db:deploy
+          node dist/node/server/src/index.js > /tmp/veronika-prod.log 2>&1 &
+          trap 'kill $! || true' EXIT
+          node scripts/smoke-production.mjs
       - name: Development API proxy
         env:
           DATABASE_URL: file:${{ github.workspace }}/data/ci-dev.db
@@ -47,6 +68,7 @@ jobs:
           NODE_ENV: development
           VV_NO_OPEN: "1"
         run: |
+          touch data/ci-dev.db
           npm run db:deploy
           node scripts/dev.mjs > /tmp/veronika-dev.log 2>&1 &
           trap 'kill $! || true' EXIT

@@ -1,7 +1,7 @@
 {
   "name": "@veronika/server",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "scripts": {
     "dev": "cd .. && tsx watch --clear-screen=false scripts/dev-server.mjs",
@@ -17,19 +17,19 @@
     "dotenv": "^16.6.1",
     "express": "^5.1.0",
     "express-rate-limit": "^8.1.0",
-    "file-type": "^20.5.0",
+    "file-type": "^22.4.0",
     "helmet": "^8.1.0",
     "multer": "^2.0.2",
-    "nodemailer": "^7.0.6",
+    "nodemailer": "^11.4.1",
     "qrcode": "^1.5.4",
-    "sharp": "^0.34.3"
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@types/cookie-parser": "^1.4.9",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.3",
     "@types/multer": "^2.0.0",
-    "@types/nodemailer": "^7.0.1",
+    "@types/nodemailer": "^8.0.2",
     "@types/qrcode": "^1.5.5"
   }
 }

@@ -1,6 +1,6 @@
 {
   "name": "veronika-violin",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -36,5 +36,11 @@
     "tsx": "^4.20.5",
     "typescript": "^5.9.2",
     "prettier": "^3.10.3"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.6",
+      "deepmerge-ts": "8.0.3"
+    }
   }
 }

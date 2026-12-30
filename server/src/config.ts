@@ -21,4 +21,9 @@ export const publicUrl = (process.env.PUBLIC_URL || appOrigin).replace(
 export const secureCookie =
   process.env.COOKIE_SECURE === "true" ||
   (production && process.env.COOKIE_SECURE !== "false");
+if (production && (!appOrigin.startsWith("https://") || !secureCookie)) {
+  throw Error(
+    "Production requires HTTPS APP_ORIGIN and COOKIE_SECURE=true. Use development for local HTTP.",
+  );
+}
 export const maxUpload = 100 * 1024 * 1024;
