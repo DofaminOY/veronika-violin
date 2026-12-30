@@ -5,7 +5,7 @@ export type Language = (typeof languages)[number];
 export const languageNames: Record<Language, string> = { de:"Deutsch", en:"English", ru:"Русский" };
 export type Localized = Record<Language, string>;
 export const loc = (de:string,en:string,ru:string):Localized => ({de,en,ru});
-export const services = ["weddings","corporate","electric","private","violin-dj"] as const;
+export const services = ["weddings","corporate","electric","private","violin-dj","church","studio","lessons"] as const;
 export type Service = (typeof services)[number];
 export const categories = ["classical","pop","cinematic","electric"] as const;
 export const slotNames = ["hero","about","showreel",...services] as const;
@@ -32,31 +32,40 @@ const dictionary = {
  heroKicker:loc("LIVE VIOLIN · BREMEN","LIVE VIOLIN · BREMEN","LIVE VIOLIN · БРЕМЕН"),
  heroTitle:loc("Musik, die\nMomente\nverwandelt.","Music that\ntransforms\nmoments.","Музыка,\nкоторая создаёт\nмоменты."),
  heroSubtitle:loc("Klassische Eleganz. Elektrische Energie. Live-Violine für Hochzeiten und besondere Events.","Classical elegance. Electric energy. Live violin for weddings and special events.","Классическая элегантность. Электрическая энергия. Живая скрипка для свадеб и особых событий."),
- speciality:loc("KLASSISCHE VIOLINE  /  YAMAHA SILENT  /  LED-SHOW  /  VIOLIN + DJ","CLASSICAL VIOLIN  /  YAMAHA SILENT  /  LED SHOW  /  VIOLIN + DJ","КЛАССИЧЕСКАЯ СКРИПКА  /  YAMAHA SILENT  /  LED-ШОУ  /  VIOLIN + DJ"),
+ speciality:loc("AKUSTISCHE VIOLINE / ELEKTRISCHE VIOLINE / IMPROVISATION","ACOUSTIC VIOLIN / ELECTRIC VIOLIN / IMPROVISATION","АКУСТИЧЕСКАЯ СКРИПКА / ЭЛЕКТРОСКРИПКА / ИМПРОВИЗАЦИЯ"),
  servicesKicker:loc("LEISTUNGEN","SERVICES","УСЛУГИ"),
  servicesTitle:loc("Der Klang Ihres Moments.","The sound of your moment.","Звучание вашего события."),
  servicesSubtitle:loc("Von intimen Zeremonien bis zur energiegeladenen Bühne.","From intimate ceremonies to an energetic stage.","От камерных церемоний до яркой сцены."),
  weddingsTitle:loc("Hochzeiten","Weddings","Свадьбы"),
  weddingsSub:loc("Trauung · Empfang · Abend","Ceremony · Reception · Evening","Церемония · Приём · Вечер"),
- weddingsDesc:loc("Musik für den besonderen Moment: vom Einzug bis zum Abendempfang. Das Repertoire wird gemeinsam abgestimmt.","Music for your special moment, from the entrance to the evening reception. Let's agree on the repertoire together.","Музыка для особого момента: от выхода до вечернего приёма. Репертуар согласуем вместе."),
+ weddingsDesc:loc("Trauung, Sektempfang, Hochzeitstanz, Dinner und Abendprogramm. Repertoire und Dauer nach Absprache.","Ceremony, reception, first dance, dinner and evening entertainment. Repertoire and duration by arrangement.","Церемония, встреча гостей, первый танец, ужин и вечерняя программа. Репертуар и длительность по договорённости."),
  corporateTitle:loc("Firmenevents","Corporate events","Корпоративы"),
  corporateSub:loc("Empfang · Gala · Bühne","Reception · Gala · Stage","Приём · Гала · Сцена"),
- corporateDesc:loc("Stilvolle musikalische Begleitung für Empfang oder Bühnenprogramm. Der Ablauf wird passend zur Veranstaltung geplant.","Sophisticated music for receptions or stage programmes, planned around your event.","Стильное музыкальное сопровождение приёмов и сценических программ, подобранное под ваше мероприятие."),
+ corporateDesc:loc("Live-Musik für Firmenfeiern, Präsentationen, Galas und Eröffnungen.","Live music for corporate celebrations, presentations, galas and openings.","Живая музыка для корпоративов, презентаций, гала-вечеров и открытий."),
  electricTitle:loc("Electric Violin Show","Electric violin show","Электроскрипка"),
- electricSub:loc("Yamaha Silent · LED-Show","Yamaha Silent · LED show","Yamaha Silent · LED-шоу"),
- electricDesc:loc("Elektrische Violine, moderne Arrangements und Lichtakzente. Technik und musikalischer Rahmen werden vorab abgestimmt.","Electric violin, modern arrangements and light accents. Technical and musical requirements are agreed in advance.","Электроскрипка, современные аранжировки и световые акценты. Технические и музыкальные детали согласуются заранее."),
+ electricSub:loc("Yamaha Silent · Live-Improvisation","Yamaha Silent · Live improvisation","Yamaha Silent · Живая импровизация"),
+ electricDesc:loc("Elektrische Violine, moderne Arrangements und spontane Improvisation.","Electric violin, contemporary arrangements and spontaneous improvisation.","Электроскрипка, современные аранжировки и импровизация."),
  privateTitle:loc("Private Events","Private events","Частные события"),
  privateSub:loc("Geburtstage · Feiern","Birthdays · Celebrations","Дни рождения · Праздники"),
- privateDesc:loc("Live-Musik für persönliche Feiern und besondere Begegnungen. Wir besprechen Ihre Wünsche und den passenden Rahmen.","Live music for intimate celebrations and special gatherings. Let's discuss your wishes and the right atmosphere.","Живая музыка для личных торжеств и особых встреч. Обсудим ваши пожелания и подходящий формат."),
+ privateDesc:loc("Live-Musik für Geburtstage, Jubiläen, romantische Dinner und Heiratsanträge.","Live music for birthdays, anniversaries, romantic dinners and proposals.","Живая музыка для дней рождения, юбилеев, романтических ужинов и предложений руки и сердца."),
  "violin-djTitle":loc("Violin + DJ","Violin + DJ","Скрипка + DJ"),
  "violin-djSub":loc("Live-Set · Dancefloor","Live set · Dance floor","Live-сет · Танцпол"),
- "violin-djDesc":loc("Live-Violine im Zusammenspiel mit einem DJ. Das Format und die technischen Voraussetzungen werden gemeinsam vereinbart.","Live violin alongside a DJ. The format and technical requirements are agreed together.","Живая скрипка вместе с DJ. Формат и технические условия согласуются совместно."),
+ "violin-djDesc":loc("Live-Improvisation mit DJs. Offen für neue Kooperationen; Besetzung und Technik nach Absprache.","Live improvisation with DJs. Open to new collaborations; lineup and technical details by arrangement.","Живая импровизация с DJ. Открыта к сотрудничеству; состав и техника по договорённости."),
+ churchTitle:loc("Kirchliche Veranstaltungen","Church & sacred events","Церковные мероприятия"),
+ churchSub:loc("Trauung · Taufe · Weihnachten","Weddings · Baptisms · Christmas","Венчание · Крещение · Рождество"),
+ churchDesc:loc("Einfühlsame Violinmusik für kirchliche Trauungen, Taufen und geistliche Konzerte.","Expressive violin music for church weddings, baptisms and sacred concerts.","Музыка для венчаний, крещений и духовных концертов."),
+ studioTitle:loc("Studioaufnahmen","Studio recordings","Студийные записи"),
+ studioSub:loc("Violine · Remote","Violin · Remote","Скрипка · Дистанционно"),
+ studioDesc:loc("Violinaufnahmen für Musikprojekte, auch aus der Ferne.","Violin recordings for music projects, including remote collaboration.","Запись скрипковых партий, в том числе дистанционно."),
+ lessonsTitle:loc("Privater Geigenunterricht","Private violin lessons","Частные уроки скрипки"),
+ lessonsSub:loc("Individuell · Online","Individual · Online","Индивидуально · Онлайн"),
+ lessonsDesc:loc("Individueller Geigenunterricht in Deutschland und online.","Individual violin lessons in Germany and online.","Индивидуальные уроки скрипки в Германии и онлайн."),
  serviceDetailTitle:loc("Ihr Anlass. Ihr Sound.","Your occasion. Your sound.","Ваше событие. Ваше звучание."),
  serviceDetailFoot:loc("Individuelle Abstimmung · Ort und Datum auf Anfrage","Tailored performance · Location and date on request","Индивидуальный формат · Место и дата по запросу"),
  aboutKicker:loc("ÜBER VERONIKA","ABOUT VERONIKA","О ВЕРОНИКЕ"),
  aboutTitle:loc("Eine Geige.\nViele Emotionen.","One violin.\nMany emotions.","Одна скрипка.\nМного эмоций."),
- aboutBody:loc("Veronika ist Violinistin aus Bremen. Klassische Violine und elektrische Klänge begleiten besondere Momente.","Veronika is a violinist based in Bremen. Classical violin and electric sounds accompany special moments.","Вероника — скрипачка из Бремена. Классическая скрипка и электрическое звучание сопровождают особые моменты."),
- aboutBio:loc("","", ""),
+ aboutBody:loc("Professionelle Violinistin mit Masterabschluss, 15 Jahren Bühnenerfahrung und internationaler Konzerterfahrung.","Professional violinist with a master’s degree, 15 years of stage experience and international concert experience.","Профессиональная скрипачка с дипломом магистра, 15-летним сценическим опытом и международной концертной практикой."),
+ aboutBio:loc("Seit meinem sechsten Lebensjahr begleitet mich die Violine. Mein Studium an der Musikakademie Donezk „Sergej Prokofjew“ am Standort Uschhorod schloss ich mit einem Masterabschluss ab.\n\nZehn Jahre spielte ich an der Philharmonie der Region Transkarpatien im Sinfonieorchester, Kammerorchester und Ensemble „Ungarische Melodien“. Konzertreisen führten mich in die Slowakei, nach Ungarn und Polen. Zu meiner Erfahrung gehören auch solistische Auftritte mit Sinfonieorchester und zehn Jahre privater Geigenunterricht.\n\nHeute lebe ich in Bremen. Mit meiner akustischen Meistervioline und elektrischen Yamaha-Violine verbinde ich Klassik, Pop, Jazz, Rock, Filmmusik und elektronische Musik. Meine besondere Leidenschaft ist die Improvisation.","The violin has been part of my life since I was six. I earned a master’s degree at the S. S. Prokofiev Donetsk State Music Academy, studying in Uzhhorod.\n\nFor ten years I performed with the Transcarpathian Regional Philharmonic in its symphony orchestra, chamber orchestra and Hungarian Melodies ensemble. Concert tours took me to Slovakia, Hungary and Poland. My experience also includes solo performances with a symphony orchestra and ten years of private violin teaching.\n\nNow based in Bremen, I combine classical, pop, jazz, rock, cinematic and electronic music on my handcrafted acoustic violin and electric Yamaha violin. Improvisation is my particular passion.","Скрипка стала частью моей жизни в шесть лет. Я получила диплом магистра Донецкой государственной музыкальной академии имени С. С. Прокофьева, обучаясь в Ужгороде.\n\nДесять лет я выступала в симфоническом и камерном оркестрах Закарпатской областной филармонии и ансамбле «Венгерские мелодии». Гастролировала в Словакии, Венгрии и Польше. Мой опыт включает сольные выступления с симфоническим оркестром и десять лет частного преподавания.\n\nСегодня я живу в Бремене, соединяю классику, поп, джаз, рок, киномузыку и электронику на мастеровой акустической и электрической скрипке Yamaha. Моя особая страсть — импровизация."),
  showreelKicker:loc("SHOWREEL","SHOWREEL","ШОУ-РИЛ"),
  showreelTitle:loc("Erleben Sie die Musik.","Experience the music.","Почувствуйте музыку."),
  showreelBody:loc("Entdecken Sie zukünftig Videoaufnahmen von Live-Auftritten.","Discover recordings of live performances as they become available.","Здесь появятся видеозаписи живых выступлений."),
@@ -66,7 +75,7 @@ const dictionary = {
  videosEmpty:loc("Noch keine Videos veröffentlicht.","No videos published yet.","Видео ещё не опубликованы."),
  repertoireKicker:loc("REPERTOIRE","REPERTOIRE","РЕПЕРТУАР"),
  repertoireTitle:loc("Klassik trifft Moderne.","Classical meets modern.","Классика встречает современность."),
- repertoireBody:loc("Musikwünsche und das Repertoire stimmen wir individuell ab.","Song requests and repertoire are agreed individually.","Музыкальные пожелания и репертуар согласуются индивидуально."),
+ repertoireBody:loc("Klassik, Pop, Jazz, Rock, Filmmusik und elektronische Musik. Musikwünsche und Auftrittsdauer nach Absprache.","Classical, pop, jazz, rock, film and electronic music. Song requests and duration by arrangement.","Классика, поп, джаз, рок, киномузыка и электроника. Пожелания и длительность по договорённости."),
  repertoireEmpty:loc("Die Titelliste folgt.","The track list is coming soon.","Список композиций появится позже."),
  category_classical:loc("Klassik","Classical","Классика"),
  category_pop:loc("Pop & Balladen","Pop & ballads","Поп и баллады"),
@@ -122,7 +131,7 @@ export const defaultCopy = Object.fromEntries(languages.map(l=>[l,Object.fromEnt
 export const copyGroups: Record<string, CopyKey[]> = {
   "Brand & Navigation":copyKeys.filter(k=>/^(brand|nav|bookingCTA|availabilityCTA|showreelCTA|backHome)/.test(k)),
   "Hero":copyKeys.filter(k=>/^(hero|speciality)/.test(k)),
-  "Services":copyKeys.filter(k=>/^(services|weddings|corporate|electric|private|violin-dj|serviceDetail)/.test(k)),
+  "Services":copyKeys.filter(k=>/^(services|weddings|corporate|electric|private|violin-dj|church|studio|lessons|serviceDetail)/.test(k)),
   "About & Media":copyKeys.filter(k=>/^(about|showreel|gallery|photos|videos|photoPlaceholder|videoPlaceholder|coming|all$|viewAll)/.test(k)),
   "Repertoire & Reviews":copyKeys.filter(k=>/^(repertoire|category_|testimonials)/.test(k)),
   "FAQ":copyKeys.filter(k=>/^faq/.test(k)),
@@ -141,8 +150,8 @@ export const mediaSchema = z.object({id:z.string().uuid(),kind:z.enum(["image","
 export const trackSchema = z.object({id:z.string().uuid(),title:localizedSchema,category:z.enum(categories),mediaId:z.string().uuid().optional()});
 export const reviewSchema = z.object({id:z.string().uuid(),author:z.string().max(100),quote:z.object({de:z.string().max(2000),en:z.string().max(2000),ru:z.string().max(2000)}),approved:z.boolean()});
 export const dateSchema=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(v=>{const d=new Date(v+"T00:00:00.000Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===v;}, "invalid date");
-const copySchema=z.object(Object.fromEntries(languages.map(l=>[l,z.object(Object.fromEntries(copyKeys.map(k=>[k,z.string().max(k==="legalBody"||k==="privacyBody"?30000:5000)])))]))) as unknown as z.ZodType<Copy>;
-const slotsSchema=z.object(Object.fromEntries(slotNames.map(k=>[k,z.string().uuid().nullable()])) as Record<Slot,z.ZodNullable<z.ZodString>>);
+const copySchema=z.object(Object.fromEntries(languages.map(l=>[l,z.object(Object.fromEntries(copyKeys.map(k=>[k,z.string().max(k==="legalBody"||k==="privacyBody"?30000:5000).default(defaultCopy[l][k])])))]))) as unknown as z.ZodType<Copy>;
+const slotsSchema=z.object(Object.fromEntries(slotNames.map(k=>[k,z.string().uuid().nullable().default(null)])) as Record<Slot,z.ZodType<string|null>>);
 export const documentSchema=z.object({copy:copySchema,media:z.array(mediaSchema).max(400),slots:slotsSchema,repertoire:z.array(trackSchema).max(500),reviews:z.array(reviewSchema).max(200),blockedDates:z.array(dateSchema).max(1500),ogImage:z.string().uuid().nullable(),legalReviewed:z.boolean()}).superRefine((d,ctx)=>{
   const ids=new Set(d.media.map(m=>m.id));
   if(ids.size!==d.media.length)ctx.addIssue({code:"custom",message:"Duplicate media IDs"});

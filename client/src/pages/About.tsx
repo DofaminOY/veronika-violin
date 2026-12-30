@@ -24,7 +24,7 @@ export function About() {
           </div>
           <div>
             <h2>Veronika</h2>
-            <p className="body-copy">{t("aboutBio") || t("aboutBody")}</p>
+            {(t("aboutBio") || t("aboutBody")).split(/\n\s*\n/).map((paragraph, i) => <p className="body-copy" key={i}>{paragraph}</p>)}
           </div>
         </div>
       </section>

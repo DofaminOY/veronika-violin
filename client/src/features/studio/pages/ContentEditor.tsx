@@ -3,6 +3,7 @@ import { useState } from "react";
 import {
   copyGroups,
   copyKeys,
+  defaultCopy,
   type Language,
 } from "../../../../../shared/content";
 import { useDraft } from "../hooks/useDraft";
@@ -10,6 +11,59 @@ import { PageTitle } from "../ui/PageTitle";
 import { Panel } from "../ui/Panel";
 import { LanguageTabs } from "../ui/LanguageTabs";
 import { pretty } from "../utils/pretty";
+
+const previousCopy = {
+  "aboutBody": {
+    "de": "Veronika ist Violinistin aus Bremen. Klassische Violine und elektrische Klänge begleiten besondere Momente.",
+    "en": "Veronika is a violinist based in Bremen. Classical violin and electric sounds accompany special moments.",
+    "ru": "Вероника — скрипачка из Бремена. Классическая скрипка и электрическое звучание сопровождают особые моменты."
+  },
+  "aboutBio": {
+    "de": "",
+    "en": "",
+    "ru": ""
+  },
+  "speciality": {
+    "de": "KLASSISCHE VIOLINE  /  YAMAHA SILENT  /  LED-SHOW  /  VIOLIN + DJ",
+    "en": "CLASSICAL VIOLIN  /  YAMAHA SILENT  /  LED SHOW  /  VIOLIN + DJ",
+    "ru": "КЛАССИЧЕСКАЯ СКРИПКА  /  YAMAHA SILENT  /  LED-ШОУ  /  VIOLIN + DJ"
+  },
+  "electricSub": {
+    "de": "Yamaha Silent · LED-Show",
+    "en": "Yamaha Silent · LED show",
+    "ru": "Yamaha Silent · LED-шоу"
+  },
+  "electricDesc": {
+    "de": "Elektrische Violine, moderne Arrangements und Lichtakzente. Technik und musikalischer Rahmen werden vorab abgestimmt.",
+    "en": "Electric violin, modern arrangements and light accents. Technical and musical requirements are agreed in advance.",
+    "ru": "Электроскрипка, современные аранжировки и световые акценты. Технические и музыкальные детали согласуются заранее."
+  },
+  "weddingsDesc": {
+    "de": "Musik für den besonderen Moment: vom Einzug bis zum Abendempfang. Das Repertoire wird gemeinsam abgestimmt.",
+    "en": "Music for your special moment, from the entrance to the evening reception. Let's agree on the repertoire together.",
+    "ru": "Музыка для особого момента: от выхода до вечернего приёма. Репертуар согласуем вместе."
+  },
+  "corporateDesc": {
+    "de": "Stilvolle musikalische Begleitung für Empfang oder Bühnenprogramm. Der Ablauf wird passend zur Veranstaltung geplant.",
+    "en": "Sophisticated music for receptions or stage programmes, planned around your event.",
+    "ru": "Стильное музыкальное сопровождение приёмов и сценических программ, подобранное под ваше мероприятие."
+  },
+  "privateDesc": {
+    "de": "Live-Musik für persönliche Feiern und besondere Begegnungen. Wir besprechen Ihre Wünsche und den passenden Rahmen.",
+    "en": "Live music for intimate celebrations and special gatherings. Let's discuss your wishes and the right atmosphere.",
+    "ru": "Живая музыка для личных торжеств и особых встреч. Обсудим ваши пожелания и подходящий формат."
+  },
+  "violin-djDesc": {
+    "de": "Live-Violine im Zusammenspiel mit einem DJ. Das Format und die technischen Voraussetzungen werden gemeinsam vereinbart.",
+    "en": "Live violin alongside a DJ. The format and technical requirements are agreed together.",
+    "ru": "Живая скрипка вместе с DJ. Формат и технические условия согласуются совместно."
+  },
+  "repertoireBody": {
+    "de": "Musikwünsche und das Repertoire stimmen wir individuell ab.",
+    "en": "Song requests and repertoire are agreed individually.",
+    "ru": "Музыкальные пожелания и репертуар согласуются индивидуально."
+  }
+} as const;
 
 export function ContentEditor({ seo = false }: { seo?: boolean }) {
   const { draft, update } = useDraft();
@@ -33,6 +87,16 @@ export function ContentEditor({ seo = false }: { seo?: boolean }) {
       />
       <div className="studio-toolbar">
         <LanguageTabs lang={lang} setLang={setLang} />
+        {!seo && <button type="button" className="button" onClick={() => {
+          if (!window.confirm("Neue Künstlertexte in allen Sprachen übernehmen? Nur unveränderte Standardtexte werden ersetzt.")) return;
+          update(d => {
+            for (const language of ["de", "en", "ru"] as const) {
+              for (const key of Object.keys(previousCopy) as (keyof typeof previousCopy)[]) {
+                if (d.copy[language][key] === previousCopy[key][language]) d.copy[language][key] = defaultCopy[language][key];
+              }
+            }
+          });
+        }}>Künstlertexte übernehmen</button>}
         <input
           className="search-input"
           placeholder="Text suchen…"
@@ -63,7 +127,7 @@ export function ContentEditor({ seo = false }: { seo?: boolean }) {
                 {draft.copy[lang][k].length > 70 ||
                 /Body|Desc|Subtitle|Title|Consent/.test(k) ? (
                   <textarea
-                    rows={k === "legalBody" || k === "privacyBody" ? 12 : 3}
+                    rows={k === "legalBody" || k === "privacyBody" || k === "aboutBio" ? 12 : 3}
                     value={draft.copy[lang][k]}
                     onChange={(e) =>
                       update((d) => {
