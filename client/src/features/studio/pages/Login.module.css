@@ -1,0 +1,43 @@
+.login-card {
+  width: min(100%, 440px);
+  padding: 40px;
+  background: #1d1a21;
+  border: 1px solid #51454c;
+  box-shadow: 0 20px 80px #0005;
+}
+.login-card :global(.wordmark) {
+  width: 100%;
+  margin-bottom: 25px;
+}
+.login-card h1 {
+  font-size: 44px;
+  margin: 15px 0;
+}
+.login-card p {
+  font-size: 13px;
+  margin: 10px 0 24px;
+}
+.login-icon {
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+@media (max-width: 700px) {
+  .login-card {
+    padding: 23px;
+  }
+}
+.login-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 16px;
+  font-size: 12px;
+  color: #c7bfca;
+}
+.login-card :global(.admin-button) {
+  width: 100%;
+  margin-top: 7px;
+}
+.login-card :global(.text-link) {
+  margin-top: 14px;
+}

@@ -1,0 +1,33 @@
+.questions {
+  border-top: 1px solid #c7a66a44;
+  margin-bottom: 24px;
+}
+.questions details {
+  border-bottom: 1px solid #c7a66a44;
+  padding: 20px 0;
+}
+.questions summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: center;
+  cursor: pointer;
+  list-style: none;
+  font-size: 16px;
+  font-weight: 700;
+}
+.questions summary::-webkit-details-marker {
+  display: none;
+}
+.questions summary span {
+  font-size: 23px;
+  color: var(--gold);
+  font-weight: 400;
+}
+.questions details[open] summary span {
+  transform: rotate(45deg);
+}
+.questions p {
+  margin: 12px 0 4px;
+  font-size: 14px;
+}

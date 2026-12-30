@@ -1,0 +1,36 @@
+@font-face {
+  font-family: Inter;
+  src: url("/fonts/inter.woff") format("woff");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Inter;
+  src: url("/fonts/inter-bold.woff") format("woff");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Cormorant;
+  src: url("/fonts/cormorant.woff") format("woff");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  --bg: #111013;
+  --surface: #1c1a20;
+  --surface2: #242128;
+  --cream: #efe7da;
+  --ink: #221e20;
+  --gold: #c7a66a;
+  --gold-light: #e4c990;
+  --violet: #7b68db;
+  --muted: #a9a2a3;
+  --line: #39343a;
+  --serif: Cormorant, Georgia, serif;
+  --sans: Inter, Arial, sans-serif;
+}

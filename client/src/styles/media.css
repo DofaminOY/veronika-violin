@@ -1,0 +1,100 @@
+.responsive-media {
+  object-fit: var(--media-fit-desktop, cover);
+  object-position: var(--media-pos-desktop, 50% 50%);
+}
+@media (min-width: 701px) and (max-width: 1023px) {
+  .responsive-media {
+    object-fit: var(--media-fit-tablet, cover);
+    object-position: var(--media-pos-tablet, 50% 50%);
+  }
+}
+@media (max-width: 700px) {
+  .responsive-media {
+    object-fit: var(--media-fit-mobile, cover);
+    object-position: var(--media-pos-mobile, 50% 50%);
+  }
+}
+.media-zoom-trigger {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: #151317;
+  overflow: hidden;
+  text-align: left;
+  cursor: zoom-in;
+  touch-action: manipulation;
+}
+.media-zoom-trigger .media {
+  height: 100%;
+  width: 100%;
+  transition: transform 0.35s ease;
+}
+.media-zoom-trigger:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .media-zoom-trigger:hover .media {
+    transform: scale(1.025);
+  }
+}
+.hero-visual > .media-zoom-trigger {
+  z-index: 2;
+}
+.gallery-image.media-zoom-trigger {
+  height: 315px;
+}
+.home-gallery > *:last-child:nth-child(odd) {
+  display: block;
+}
+@media (max-width: 700px) {
+  .gallery-image.media-zoom-trigger {
+    height: 180px;
+  }
+  .gallery-grid.home-gallery > .media-zoom-trigger:last-child:nth-child(odd) {
+    display: block;
+  }
+}
+.gallery-grid:not(.video-grid) .gallery-image,
+.gallery-grid:not(.video-grid) > .media-placeholder {
+  height: auto;
+  aspect-ratio: 4/3;
+  min-height: 0;
+}
+@media (min-width: 701px) and (max-width: 1023px) {
+  .gallery-grid:not(.video-grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1023px) {
+  .gallery-grid:not(.video-grid) > *:last-child:nth-child(odd) {
+    grid-column: 1/-1;
+    width: calc(50% - 8px);
+    justify-self: center;
+  }
+  .gallery-grid:not(.video-grid) > *:only-child {
+    width: min(100%, 560px);
+  }
+}
+@media (max-width: 700px) {
+  .gallery-grid:not(.video-grid) .gallery-image,
+  .gallery-grid:not(.video-grid) > .media-placeholder {
+    aspect-ratio: 1/1;
+  }
+}
+@media (max-width: 355px) {
+  .gallery-grid:not(.video-grid) {
+    grid-template-columns: 1fr;
+  }
+  .gallery-grid:not(.video-grid) > *:last-child:nth-child(odd) {
+    width: 100%;
+  }
+}
+@media (max-width: 700px) {
+  .home-gallery > .media-placeholder:last-child:nth-child(odd) {
+    display: flex;
+  }
+}

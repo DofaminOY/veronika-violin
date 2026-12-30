@@ -1,0 +1,12 @@
+.callout {
+  border-block: 1px solid #c7a66a23;
+  background:
+    radial-gradient(ellipse at 60% 0, #7b68db1e, transparent 55%), #1c191e;
+}
+.callout h2 {
+  margin: 16px auto;
+  max-width: 880px;
+}
+.callout p {
+  margin-bottom: 25px;
+}

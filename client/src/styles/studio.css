@@ -1,0 +1,128 @@
+.studio-login {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse at 65% 35%, #33283d, transparent 65%), #121115;
+  padding: 25px;
+}
+.studio-loading {
+  color: var(--gold);
+  letter-spacing: 0.2em;
+  font-size: 12px;
+}
+.studio-toolbar {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 15px 0 20px;
+}
+.admin-button {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 9px 14px;
+  border: 1px solid #514552;
+  background: #29252c;
+  color: var(--cream);
+  border-radius: 4px;
+  line-height: 1.2;
+}
+.admin-button:hover {
+  border-color: var(--gold);
+}
+.admin-button.secondary {
+  background: transparent;
+}
+.studio-panel,
+.studio-card,
+.admin-card,
+.panel,
+.stat-card {
+  background: #211e25;
+  border: 1px solid #3b3540;
+  border-radius: 7px;
+  padding: 20px;
+  min-width: 0;
+}
+.studio-panel h2,
+.studio-card h2,
+.admin-card h2,
+.panel h2 {
+  font: 700 17px/1.4 var(--sans);
+  margin-bottom: 12px;
+}
+.studio-panel h3,
+.studio-card h3,
+.admin-card h3,
+.panel h3 {
+  font: 700 15px/1.4 var(--sans);
+  margin-bottom: 10px;
+}
+.studio-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.studio-grid > section,
+.studio-grid > div {
+  min-width: 0;
+}
+.studio-form {
+  display: grid;
+  gap: 15px;
+}
+.studio-form.form-grid {
+  grid-template-columns: 1fr 1fr;
+}
+.studio-form input,
+.studio-form textarea,
+.studio-form select {
+  border-radius: 4px;
+}
+.studio-form label {
+  color: #c8c0ca;
+}
+.studio-form .check-label,
+.check-label {
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  display: flex;
+}
+.lang-tabs {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.preview-media,
+.media-edit-preview {
+  height: 175px;
+  background: #151317;
+}
+.preview-media .media-placeholder {
+  min-height: 0;
+}
+.status.confirmed {
+  background: #2c493b;
+  color: #87dfae;
+}
+.status.archived {
+  background: #38343b;
+  color: var(--muted);
+}
+.media-edit-preview {
+  height: 250px;
+  max-width: 500px;
+  margin-bottom: 15px;
+}
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+}

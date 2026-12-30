@@ -1,0 +1,30 @@
+.review-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.review-grid blockquote {
+  margin: 0;
+  padding: 25px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.review-grid .quote {
+  font-size: 65px;
+  font-family: var(--serif);
+  line-height: 0.7;
+  color: var(--gold);
+}
+.review-grid p {
+  margin: 12px 0;
+}
+.review-grid cite {
+  color: var(--gold);
+  font-size: 12px;
+  font-style: normal;
+}
+@media (max-width: 700px) {
+  .review-grid {
+    grid-template-columns: 1fr;
+  }
+}

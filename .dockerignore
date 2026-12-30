@@ -9,3 +9,8 @@ coverage
 docs/preview*
 
 .test*/
+**/node_modules
+**/dist
+.env.*
+*.sqlite*
+*.tar.gz

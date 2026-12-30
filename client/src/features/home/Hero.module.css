@@ -1,0 +1,120 @@
+.hero-inner {
+  min-height: calc(min(850px, 100svh) - 138px);
+  display: grid;
+  grid-template-columns: 1fr 1.03fr;
+  align-items: center;
+  gap: 36px;
+  padding: 55px 0 43px;
+}
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  padding: 30px 0;
+}
+.hero-copy h1 {
+  font-size: clamp(56px, 6.6vw, 99px);
+  line-height: 0.98;
+  margin: 21px 0 26px;
+  max-width: 650px;
+  white-space: pre-line;
+}
+.hero-copy p {
+  font-size: 16px;
+  max-width: 440px;
+  margin-bottom: 32px;
+}
+.hero-actions {
+  display: flex;
+  gap: 13px;
+  flex-wrap: wrap;
+}
+.hero-frame {
+  position: absolute;
+  inset: 23px -17px -17px 23px;
+  border: 1px solid #c7a66a70;
+  pointer-events: none;
+}
+.hero-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  padding: 18px 0 22px;
+  color: #a6a0a5;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.hero-line {
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, #c7a66a50, #7b68db55);
+}
+.speciality {
+  background: #1b181c;
+  border-block: 1px solid #3a3339;
+  padding: 16px 0;
+  text-align: center;
+  color: #c0a979;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 1180px) {
+  .hero-copy h1 {
+    font-size: clamp(54px, 6.5vw, 88px);
+  }
+}
+@media (max-width: 1000px) {
+  .hero-inner {
+    min-height: 570px;
+    gap: 26px;
+  }
+}
+@media (max-width: 700px) {
+  .hero-inner {
+    grid-template-columns: 1fr;
+    gap: 25px;
+    padding: 39px 0 25px;
+    min-height: auto;
+    text-align: center;
+  }
+  .hero-copy {
+    padding: 5px 0 0;
+  }
+  .hero-copy h1 {
+    margin: 15px auto 18px;
+    font-size: clamp(48px, 12vw, 75px);
+    max-width: 560px;
+  }
+  .hero-copy p {
+    margin: 0 auto 24px;
+    font-size: 14px;
+  }
+  .hero-actions {
+    justify-content: center;
+    gap: 9px;
+  }
+  .hero-frame {
+    inset: 12px -8px -8px 12px;
+  }
+  .hero-bottom {
+    font-size: 8px;
+    gap: 8px;
+    padding: 12px 0 18px;
+  }
+  .speciality {
+    font-size: 9px;
+    letter-spacing: 0.11em;
+  }
+}
+@media (max-width: 380px) {
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hero-copy h1 {
+    font-size: 48px;
+  }
+}

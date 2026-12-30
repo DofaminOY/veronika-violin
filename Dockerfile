@@ -2,6 +2,8 @@ FROM node:22-bookworm-slim AS build
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 COPY package*.json ./
+COPY client/package.json ./client/package.json
+COPY server/package.json ./server/package.json
 COPY prisma ./prisma
 RUN npm ci
 COPY . .
@@ -15,6 +17,8 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/prisma ./prisma
 COPY --from=build /app/package.json ./package.json
+COPY --from=build /app/client/package.json ./client/package.json
+COPY --from=build /app/server/package.json ./server/package.json
 RUN mkdir -p /app/data && chown node:node /app/data
 USER node
 EXPOSE 3000

@@ -32,8 +32,24 @@ jobs:
           COOKIE_SECURE: "false"
           NODE_ENV: production
         run: |
-          npm start > /tmp/veronika.log 2>&1 &
+          node dist/node/server/src/index.js > /tmp/veronika.log 2>&1 &
           trap 'kill $! || true' EXIT
           node scripts/smoke.mjs
+      - name: Development API proxy
+        env:
+          DATABASE_URL: file:${{ github.workspace }}/data/ci-dev.db
+          DATA_DIR: ./data
+          ADMIN_EMAIL: owner@example.test
+          ADMIN_PASSWORD: CI-Only-Test-Password-21
+          APP_ORIGIN: http://localhost:3000
+          PUBLIC_URL: http://localhost:3000
+          COOKIE_SECURE: "false"
+          NODE_ENV: development
+          VV_NO_OPEN: "1"
+        run: |
+          npm run db:deploy
+          node scripts/dev.mjs > /tmp/veronika-dev.log 2>&1 &
+          trap 'kill $! || true' EXIT
+          node scripts/smoke-dev.mjs
       - name: Build Docker image
         run: docker build -t veronika-violin:ci .

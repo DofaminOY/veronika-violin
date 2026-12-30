@@ -1,0 +1,26 @@
+.gallery-tabs,
+:global(.filters) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+  margin: 0 auto 24px;
+}
+.gallery-tabs a,
+:global(.filters) button {
+  padding: 9px 16px;
+  border: 1px solid #4a424a;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+}
+.gallery-tabs a:global(.active),
+:global(.filters) button:global(.active) {
+  border-color: var(--gold);
+  color: var(--gold-light);
+  background: #c7a66a12;
+}
+.gallery-tabs a:hover,
+:global(.filters) button:hover {
+  border-color: var(--gold);
+}

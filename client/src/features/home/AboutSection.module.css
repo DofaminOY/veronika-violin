@@ -1,0 +1,33 @@
+.portrait-caption {
+  position: absolute;
+  bottom: 25px;
+  left: 30px;
+  color: var(--cream);
+  letter-spacing: 0.22em;
+  font-size: 10px;
+  text-shadow: 0 1px 5px #000;
+}
+.about-copy p,
+:global(.body-copy) {
+  font-size: 16px;
+  white-space: pre-line;
+  margin: 20px 0 28px;
+}
+.about-copy :global(.section-head) {
+  margin-bottom: 24px;
+}
+@media (max-width: 700px) {
+  .about-copy,
+  :global(.detail-grid) > div:last-child,
+  :global(.faq-grid) > :global(.section-head),
+  :global(.booking-grid) > div:first-child {
+    text-align: center;
+  }
+  .about-copy p,
+  :global(.body-copy) {
+    margin: 15px auto 20px;
+  }
+}
+.portrait-caption {
+  pointer-events: none;
+}

@@ -1,0 +1,8 @@
+.detail-media {
+  height: 430px;
+}
+@media (max-width: 700px) {
+  .detail-media {
+    height: 320px;
+  }
+}

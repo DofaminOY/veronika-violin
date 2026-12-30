@@ -1,0 +1,26 @@
+.audio-player {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 100%;
+  min-width: 0;
+}
+.audio-player audio {
+  max-width: 100%;
+  width: 300px;
+  height: 38px;
+}
+.waveform {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 10px;
+}
+.waveform i {
+  width: 3px;
+  background: linear-gradient(var(--gold), var(--violet));
+  border-radius: 2px;
+  transform: scaleY(0.5);
+}

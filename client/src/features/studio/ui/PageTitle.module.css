@@ -1,0 +1,20 @@
+.studio-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 25px;
+}
+.studio-title h1 {
+  font-size: 48px;
+}
+.studio-title p {
+  font-size: 13px;
+  margin-top: 8px;
+}
+@media (max-width: 700px) {
+  .studio-title h1 {
+    font-size: 39px;
+  }
+}

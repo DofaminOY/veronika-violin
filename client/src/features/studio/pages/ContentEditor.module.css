@@ -1,0 +1,38 @@
+:global(.lang-tabs) button,
+.editor-groups button {
+  padding: 8px 13px;
+  background: #19171d;
+  border: 1px solid #45404b;
+  color: #b9b2bf;
+  border-radius: 4px;
+  font-size: 12px;
+}
+:global(.lang-tabs) button:global(.active),
+.editor-groups button:global(.active) {
+  background: #c7a66a18;
+  color: var(--gold-light);
+  border-color: var(--gold);
+}
+.editor-layout {
+  display: grid;
+  grid-template-columns: 195px minmax(0, 1fr);
+  gap: 20px;
+}
+.editor-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: stretch;
+}
+.editor-groups button {
+  text-align: left;
+}
+@media (max-width: 1000px) {
+  .editor-layout {
+    grid-template-columns: 1fr;
+  }
+  .editor-groups {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}

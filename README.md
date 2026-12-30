@@ -1,6 +1,6 @@
-# VERONIKA VIOLIN — Full-stack v0.2
+# VERONIKA VIOLIN — Full-stack v0.3.0
 
-**Оновлення з 0.1:** дивись UPDATE_v0.2.md. Додано responsive lightbox, pinch / swipe та незалежне кадрування медіа для трьох пристроїв. Нова міграція БД не потрібна.
+**Оновлення:** дивись [UPDATE_v0.3.md](UPDATE_v0.3.md). Окремі client/server workspaces, запуск Chrome, компоненти та CSS Modules. Модель SQLite та дані v0.2 збережені. Історія галереї: [UPDATE_v0.2.md](UPDATE_v0.2.md).
 
 Самостійний full-stack проєкт для портфоліо музикантки з Бремена. Візуальна основа — затверджений дизайн VERONIKA VIOLIN: графіт, золото, шампань, делікатний фіолетовий, Cormorant Garamond / Inter. Немає вигаданих фотографій, біографічних фактів, відгуків або записів. Зображення-заглушки сформовані CSS; всі можуть бути замінені через Studio.
 
@@ -12,7 +12,7 @@
 npm ci
 ```
 
-Скопіюйте `.env.example` у `.env` (Windows PowerShell: `Copy-Item .env.example .env`; Linux/macOS: `cp .env.example .env`). У `.env` замініть ADMIN_EMAIL і задайте власний унікальний ADMIN_PASSWORD від 14 символів. Не додавайте пароль у Git.
+Тільки для першого запуску: скопіюйте `.env.example` у `.env` (Windows PowerShell: `Copy-Item .env.example .env`; Linux/macOS: `cp .env.example .env`). У `.env` замініть ADMIN_EMAIL і задайте власний унікальний ADMIN_PASSWORD від 14 символів. Не додавайте пароль у Git.
 
 ```bash
 mkdir data
@@ -21,10 +21,27 @@ npm run db:deploy
 npm run dev
 ```
 
-- Публічна частина: http://localhost:3000 (переадресує на /de).
-- Англійська: http://localhost:3000/en
-- Російська: http://localhost:3000/ru
-- Studio: http://localhost:3000/admin
+- Frontend Vite: http://localhost:5173/de (Chrome відкривається після готовності обох процесів; інший браузер — запасний варіант).
+- Англійська: http://localhost:5173/en
+- Російська: http://localhost:5173/ru
+- Studio: http://localhost:5173/admin
+- Express API: http://localhost:3000/health; API і медіа проксіюються через Vite. Для розробки за замовчуванням адреси обмежені localhost; порт 3000 для HTML перенаправляє на Vite.
+- За потреби змініть `CLIENT_PORT` і `PORT` у кореневому `.env`. Підтримка існуючого `APP_ORIGIN=http://localhost:3000` збережена; dev дозволяє точний localhost origin Vite, production — лише APP_ORIGIN.
+
+### Окремі термінали VS Code
+
+У корені проєкту відкрийте два термінали:
+```powershell
+# Terminal 1: Express з автоматичним рестартом
+npm.cmd run dev:server
+```
+```powershell
+# Terminal 2: Vite + React Fast Refresh, Chrome після готовності API
+npm.cmd run dev:client
+```
+Або Ctrl+Shift+P → Tasks: Run Task → VERONIKA: Start client + server (два окремі термінали). `npm.cmd run dev` запускає обидва процеси в одному терміналі з префіксами SERVER/CLIENT. Не запускайте обидва способи одночасно. Для запуску без браузера: `$env:VV_NO_OPEN="1"` (PowerShell); при завершенні можна `Remove-Item Env:VV_NO_OPEN`.
+
+Кореневий npm workspace має один lockfile; встановлюйте залежності через `npm ci` в корені. Окремий повноцінний production SSR: `npm run build` → `npm start` з NODE_ENV=production. Для налагодження SSR без окремого Vite-процесу є `npm run dev:ssr`.
 
 Для production-збірки:
 
@@ -38,7 +55,7 @@ npm start
 
 Перший запуск створює тільки одного власника (ADMIN_EMAIL/ADMIN_PASSWORD). Зміна цих змінних після створення БД не змінює пароль існуючого власника. Пароль можна змінювати у Studio → Sicherheit. Увімкніть TOTP 2FA через QR в Authenticator і збережіть резервну копію ключа офлайн. Не використовуйте тестові паролі. Налаштування 2FA та новий пароль анулюють всі сесії.
 
-## Що є у версії 0.2
+## Що є у версії 0.3
 
 - 3 мовні дерева URL з DE за замовчуванням: Home, About, Services (5 окремих сторінок), Photo/Video Gallery, Repertoire, Testimonials, FAQ, Contact & Booking, Impressum, Datenschutz.
 - Компоненти React, TypeScript, Router, Redux Toolkit (store, slices, RTK Query), Vite. Власна CSS-система з дизайн-токенами, локальними open-source шрифтами, responsive grid та prefers-reduced-motion. Studio завантажується окремим JS chunk.
@@ -96,19 +113,34 @@ docker compose start app
 ## API й репозиторій
 
 ```
-src/
-  components/          Public, Studio, Media
-  store/               Redux Toolkit slices + RTK Query
-  entry-client.tsx     hydration
-  entry-server.tsx     SSR
+client/
+  public/fonts/        OFL licensed self-hosted fonts
+  src/
+    pages/             Home, About, Services, Gallery, Contact тощо
+    components/        layout, ui, media, PhotoViewer
+    features/          home, booking, faq, services, testimonials
+      studio/          pages, media, layout, hooks, ui, utils
+    hooks/             usePublic
+    store/             siteSlice, studioSlice, API (RTK Query), store
+    styles/            tokens, base, shared layout & responsive styles
+    entry-client.tsx   Vite startup / SSR hydration
+    entry-server.tsx   SSR renderer
+  package.json         frontend dependencies, scripts
+  vite.config.ts       development proxy and build
+server/
+  src/                 Express API, DB, session, storage, mail, SEO SSR
+  package.json         backend dependencies, scripts
+  tsconfig.json        backend compiler
 shared/                content schema, localization, routes, authentication
-server/                Express API, DB, session, storage, mail, SEO SSR
-prisma/                schema and versioned SQL migration
-public/fonts/          OFL licensed self-hosted fonts
+prisma/                unchanged schema and versioned SQL migration
+data/                  unchanged runtime DB and uploads (ignored by Git)
 tests/                 unit tests
-scripts/smoke.mjs      isolated integration smoke (creates test data)
+scripts/               dev launcher, smoke tests
 deploy/                Nginx reverse proxy
+.vscode/tasks.json     separate development terminals
 .github/workflows/     CI
+.env                   unchanged local secrets (ignored by Git)
+package-lock.json      one npm workspaces lockfile
 ```
 
 Swagger/outbox, full automated browser E2E, encrypted TOTP secret-at-rest with KMS, production AWS provisioning/TLS, formal security review, real legal content/media, multi-admin/RBAC, and calendar multi-slot booking are future extensions. The current model handles one confirmed event per date and one owner. SQLite suitable for single-instance deployment; use PostgreSQL if future horizontal scaling needed.

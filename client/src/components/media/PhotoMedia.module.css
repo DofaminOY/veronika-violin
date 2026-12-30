@@ -1,0 +1,55 @@
+.media-zoom-icon {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  background: #111013d9;
+  color: var(--gold-light);
+  border: 1px solid #c7a66a85;
+  z-index: 3;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  :global(.media-zoom-trigger):hover .media-zoom-icon {
+    background: #2c2526;
+    transform: scale(1.06);
+  }
+}
+@media (max-width: 700px) {
+  .media-zoom-icon {
+    bottom: 8px;
+    right: 8px;
+    width: 40px;
+    height: 40px;
+  }
+}
+.vv-photo-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  background: #111013e8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  color: var(--cream);
+}
+.vv-photo-loading button {
+  padding: 10px 24px;
+  border: 1px solid var(--gold);
+  background: var(--bg);
+  color: var(--cream);
+}
+@media (prefers-reduced-motion: reduce) {
+  :global(.media-zoom-trigger) :global(.media),
+  .media-zoom-icon {
+    transition: none !important;
+  }
+}
