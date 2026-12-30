@@ -14,7 +14,7 @@
   background: #201d24;
   border-radius: 3px;
   min-height: 47px;
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 .calendar-grid button:global(.blocked),
 .calendar-grid button:global(.active) {
@@ -26,7 +26,7 @@
 }
 .calendar-day-label {
   color: var(--muted);
-  font-size: 10px;
+  font-size: var(--text-caption);
   text-align: center;
 }
 .date-chips {
@@ -37,7 +37,7 @@
 }
 @media (max-width: 700px) {
   .calendar-grid button {
-    min-height: 38px;
+    min-height: 44px;
   }
 }
 .calendar-grid button:global(.confirmed) {

@@ -1,0 +1,6 @@
+# v0.5 UI patch (candidate)
+Base: supplied v0.4.0 archive. No database, API, authentication, dependency or lockfile changes. Package version intentionally unchanged.
+Typography: centralized 13/15/17px equivalent rem tokens, 16px navigation and primary buttons. Public nav switches at 1250px, hero at 900px, narrow cards at 520px. Studio drawer at 900px. Media framing device thresholds unchanged. Removed contradictory last-gallery-item hiding and redundant display overrides. Existing CI tests remain tracked; .local-tests is ignored.
+Static QA: 38 CSS files parsed, no syntax errors or explicit 8–11px font-size declarations. Git diff whitespace check with CRLF allowed. Runtime, browser, typecheck and build not verified: npm dependency install unavailable in environment. Market benchmarking not performed; design uses general usability targets, not a certified WCAG audit.
+Apply to clean v0.4.0 working tree using git apply --check then git apply. Do not apply twice. Review git diff and run existing checks before committing. Local test files can be copied separately from archive.
+Security: original archive contained .env and data/security.key; neither is included in this patch. Keep them private and rotate if exposed to untrusted parties.

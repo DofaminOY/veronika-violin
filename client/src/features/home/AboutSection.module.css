@@ -4,12 +4,12 @@
   left: 30px;
   color: var(--cream);
   letter-spacing: 0.22em;
-  font-size: 10px;
+  font-size: var(--text-caption);
   text-shadow: 0 1px 5px #000;
 }
 .about-copy p,
 :global(.body-copy) {
-  font-size: 16px;
+  font-size: var(--text-body);
   white-space: pre-line;
   margin: 20px 0 28px;
 }

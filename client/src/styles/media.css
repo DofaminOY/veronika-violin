@@ -47,15 +47,9 @@
 .gallery-image.media-zoom-trigger {
   height: 315px;
 }
-.home-gallery > *:last-child:nth-child(odd) {
-  display: block;
-}
 @media (max-width: 700px) {
   .gallery-image.media-zoom-trigger {
     height: 180px;
-  }
-  .gallery-grid.home-gallery > .media-zoom-trigger:last-child:nth-child(odd) {
-    display: block;
   }
 }
 .gallery-grid:not(.video-grid) .gallery-image,

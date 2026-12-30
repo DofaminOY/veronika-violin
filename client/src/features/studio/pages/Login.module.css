@@ -14,7 +14,7 @@
   margin: 15px 0;
 }
 .login-card p {
-  font-size: 13px;
+  font-size: var(--text-small);
   margin: 10px 0 24px;
 }
 .login-icon {
@@ -31,7 +31,7 @@
   flex-direction: column;
   gap: 7px;
   margin-bottom: 16px;
-  font-size: 12px;
+  font-size: var(--text-small);
   color: #c7bfca;
 }
 .login-card :global(.admin-button) {

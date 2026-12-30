@@ -1,7 +1,7 @@
 .studio-shell {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 237px minmax(0, 1fr);
+  grid-template-columns: 260px minmax(0, 1fr);
   background: #16141a;
 }
 .studio-shell aside {
@@ -34,8 +34,9 @@
   background: transparent;
   border: 0;
   padding: 11px 12px;
+  min-height: 44px;
   color: #c2bbc7;
-  font-size: 13px;
+  font-size: 1rem;
   width: 100%;
   border-radius: 5px;
 }
@@ -55,7 +56,7 @@
 }
 .studio-topbar {
   position: sticky;
-  z-index: 4;
+  z-index: 6;
   top: 0;
   display: flex;
   align-items: center;
@@ -75,7 +76,7 @@
 }
 .studio-account {
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--text-caption);
   overflow-wrap: anywhere;
 }
 .studio-content {
@@ -88,7 +89,7 @@
 }
 @media (max-width: 1000px) {
   .studio-shell {
-    grid-template-columns: 195px minmax(0, 1fr);
+    grid-template-columns: 230px minmax(0, 1fr);
   }
   .studio-content {
     padding: 25px 20px;
@@ -100,17 +101,19 @@
     display: none;
   }
 }
-@media (max-width: 700px) {
+@media (max-width: 900px) {
   .studio-shell {
     display: block;
   }
   .studio-shell aside {
     position: fixed;
-    top: 57px;
+    top: 0;
     bottom: 0;
+    z-index: 7;
     height: auto;
-    width: 235px;
+    width: min(280px, 85vw);
     transform: translateX(-105%);
+    visibility: hidden;
     transition: transform 0.25s;
     background: #211d25;
     box-shadow: 12px 0 40px #0005;
@@ -119,6 +122,7 @@
   .studio-shell aside:global(.visible),
   .studio-shell aside:global(.mobile-open) {
     transform: none;
+    visibility: visible;
   }
   .studio-menu {
     display: flex;
@@ -127,25 +131,30 @@
     border: 0;
     background: transparent;
     padding: 9px;
+    min-width: 44px;
+    min-height: 44px;
   }
   .studio-topbar {
     padding: 8px 10px;
-    min-height: 57px;
+    min-height: 64px;
+    align-items: flex-start;
   }
   .studio-top-actions {
-    gap: 4px;
+    gap: 8px;
+    min-width: 0;
   }
   .studio-top-actions :global(.admin-button) {
-    padding: 7px 8px;
-    font-size: 10px;
-    min-height: 34px;
+    padding: 9px 10px;
+    font-size: var(--text-small);
+    min-height: 44px;
+    overflow-wrap: anywhere;
   }
   .studio-content {
     padding: 23px 14px 55px;
   }
 }
 .draft-label {
-  font-size: 11px;
+  font-size: var(--text-caption);
   color: var(--muted);
 }
 .draft-label.unsaved {

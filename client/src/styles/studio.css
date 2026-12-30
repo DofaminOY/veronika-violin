@@ -9,7 +9,7 @@
 .studio-loading {
   color: var(--gold);
   letter-spacing: 0.2em;
-  font-size: 12px;
+  font-size: var(--text-small);
 }
 .studio-toolbar {
   display: flex;
@@ -19,12 +19,12 @@
   margin: 15px 0 20px;
 }
 .admin-button {
-  min-height: 38px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: var(--text-small);
   font-weight: bold;
   padding: 9px 14px;
   border: 1px solid #514552;
@@ -54,14 +54,14 @@
 .studio-card h2,
 .admin-card h2,
 .panel h2 {
-  font: 700 17px/1.4 var(--sans);
+  font: 700 1.125rem/1.4 var(--sans);
   margin-bottom: 12px;
 }
 .studio-panel h3,
 .studio-card h3,
 .admin-card h3,
 .panel h3 {
-  font: 700 15px/1.4 var(--sans);
+  font: 700 1rem/1.4 var(--sans);
   margin-bottom: 10px;
 }
 .studio-grid {
@@ -124,5 +124,5 @@
 }
 .muted {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
 }

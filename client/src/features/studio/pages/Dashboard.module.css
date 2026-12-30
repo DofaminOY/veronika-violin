@@ -17,7 +17,7 @@
 }
 .stat-label {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-small);
 }
 .stat-number {
   font-family: var(--serif);
@@ -39,7 +39,7 @@
   gap: 10px;
   padding: 13px;
   text-align: left;
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 @media (max-width: 1000px) {
   .stat-grid {

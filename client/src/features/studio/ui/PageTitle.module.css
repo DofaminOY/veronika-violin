@@ -10,7 +10,7 @@
   font-size: 48px;
 }
 .studio-title p {
-  font-size: 13px;
+  font-size: var(--text-small);
   margin-top: 8px;
 }
 @media (max-width: 700px) {

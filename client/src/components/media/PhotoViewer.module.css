@@ -21,7 +21,7 @@
 .vv-photo-lightbox :global(.yarl__counter) {
   top: calc(10px + env(safe-area-inset-top, 0px));
   left: calc(14px + env(safe-area-inset-left, 0px));
-  font-size: 13px;
+  font-size: var(--text-small);
   font-variant-numeric: tabular-nums;
   color: #e4c990;
 }
@@ -35,7 +35,7 @@
   transform: translateX(-50%);
   white-space: nowrap;
   pointer-events: none;
-  font-size: 11px;
+  font-size: var(--text-caption);
   color: #c7a66a;
   text-shadow: 0 1px 5px #000;
   background: #111013b0;
@@ -50,10 +50,10 @@
     transform: none;
   }
   .vv-photo-lightbox :global(.yarl__slide_title) {
-    font-size: 12px;
+    font-size: var(--text-small);
   }
   .vv-lightbox-tip {
-    font-size: 10px;
+    font-size: var(--text-caption);
     bottom: calc(86px + env(safe-area-inset-bottom, 0px));
     max-width: 80%;
     text-align: center;
@@ -62,7 +62,7 @@
 }
 .vv-photo-lightbox :global(.yarl__slide_description) {
   color: #efe7da;
-  font-size: 13px;
+  font-size: var(--text-small);
   font-weight: 400;
 }
 .vv-photo-lightbox :global(.yarl__slide_captions_container) {
@@ -71,7 +71,7 @@
 @media (max-width: 700px) {
   .vv-photo-lightbox :global(.yarl__slide_description) {
     padding: 0 40px;
-    font-size: 12px;
+    font-size: var(--text-small);
   }
   .vv-photo-lightbox :global(.yarl__slide_captions_container) {
     padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));

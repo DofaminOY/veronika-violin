@@ -20,7 +20,7 @@
 }
 .review-grid cite {
   color: var(--gold);
-  font-size: 12px;
+  font-size: var(--text-small);
   font-style: normal;
 }
 @media (max-width: 700px) {

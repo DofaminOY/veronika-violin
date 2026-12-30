@@ -26,7 +26,7 @@
   border-radius: 4px;
   background: #19171d;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-small);
   text-align: left;
 }
 .device-tabs button span {
@@ -34,8 +34,8 @@
   flex-direction: column;
 }
 .device-tabs button small {
-  font-size: 9px;
-  white-space: nowrap;
+  font-size: var(--text-caption);
+  overflow-wrap: anywhere;
 }
 .device-tabs button:global(.active) {
   border-color: var(--gold);
@@ -60,7 +60,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12px;
+  font-size: var(--text-small);
   color: var(--muted);
   margin-bottom: 13px;
   flex-wrap: wrap;
@@ -128,9 +128,9 @@
   border: 0;
 }
 .framing-fields :global(.muted) {
-  font-size: 12px;
+  font-size: var(--text-small);
 }
-@media (max-width: 700px) {
+@media (max-width: 1100px) {
   .framing-controls {
     grid-template-columns: 1fr;
   }
@@ -141,7 +141,7 @@
     gap: 5px;
   }
   .device-tabs button small {
-    font-size: 8px;
+    font-size: var(--text-caption);
   }
   .framing-stage {
     padding: 12px;

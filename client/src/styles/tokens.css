@@ -21,6 +21,9 @@
 }
 :root {
   color-scheme: dark;
+  --text-caption: 0.8125rem;
+  --text-small: 0.9375rem;
+  --text-body: 1.0625rem;
   --bg: #111013;
   --surface: #1c1a20;
   --surface2: #242128;

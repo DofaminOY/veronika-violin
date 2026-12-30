@@ -90,6 +90,9 @@ export function PageHeader() {
               {t(k)} <ArrowUpRight size={17} />
             </NavLink>
           ))}
+          <Link className="button gold" to={href("contact")}>
+            {t("bookingCTA")} <ArrowUpRight size={16} />
+          </Link>
           <div className={styles["mobile-lang"]}>
             {languages.map((l) => (
               <Link key={l} to={switchLanguage(loc.pathname, l)}>

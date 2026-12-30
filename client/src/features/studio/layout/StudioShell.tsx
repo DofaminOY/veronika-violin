@@ -107,6 +107,13 @@ export function StudioShell() {
           <span>VERONIKA</span>
           <small>S T U D I O</small>
         </Link>
+        <button
+          className={styles["studio-menu"]}
+          onClick={() => setMobile(false)}
+          aria-label="Menü schließen"
+        >
+          <X />
+        </button>
         <nav>
           {nav.map((n) => (
             <NavLink
@@ -134,6 +141,7 @@ export function StudioShell() {
             className={styles["studio-menu"]}
             onClick={() => setMobile(!mobile)}
             aria-label="Studio menu"
+            aria-expanded={mobile}
           >
             {mobile ? <X /> : <Menu />}
           </button>

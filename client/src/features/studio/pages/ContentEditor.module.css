@@ -5,7 +5,7 @@
   border: 1px solid #45404b;
   color: #b9b2bf;
   border-radius: 4px;
-  font-size: 12px;
+  font-size: var(--text-small);
 }
 :global(.lang-tabs) button:global(.active),
 .editor-groups button:global(.active) {

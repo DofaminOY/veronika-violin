@@ -9,7 +9,7 @@
 .nav-shell {
   width: min(1400px, calc(100% - 80px));
   margin: auto;
-  min-height: 84px;
+  min-height: 88px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -23,7 +23,7 @@
   flex: 1;
 }
 .desktop-nav a {
-  font-size: 11px;
+  font-size: 1rem;
   color: #c3bdc0;
   padding: 13px 0;
   white-space: nowrap;
@@ -48,7 +48,7 @@
   align-items: center;
 }
 .nav-book {
-  min-height: 42px;
+  min-height: 48px;
   padding: 10px 15px;
 }
 .language-switch {
@@ -61,9 +61,10 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 12px;
+  font-size: var(--text-small);
   font-weight: 700;
-  padding: 10px 0;
+  padding: 10px 8px;
+  min-height: 44px;
 }
 .language-menu {
   position: absolute;
@@ -78,7 +79,7 @@
 }
 .language-menu a {
   display: block;
-  font-size: 13px;
+  font-size: var(--text-small);
   padding: 9px 14px;
 }
 .language-menu a:hover,
@@ -92,7 +93,7 @@
 .mobile-nav {
   display: none;
 }
-@media (max-width: 1180px) {
+@media (max-width: 1400px) {
   .desktop-nav {
     gap: 15px;
   }
@@ -101,10 +102,10 @@
   }
   .nav-shell {
     width: calc(100% - 48px);
-    gap: 20px;
+    gap: 10px;
   }
 }
-@media (max-width: 1000px) {
+@media (max-width: 1250px) {
   .desktop-nav {
     display: none;
   }
@@ -114,24 +115,28 @@
   .mobile-nav {
     display: grid;
     width: 100%;
-    padding: 10px 32px 22px;
+    padding: 10px 24px 22px;
+    max-height: calc(100dvh - 88px);
+    overflow-y: auto;
     gap: 5px;
   }
   .mobile-nav > a {
     display: flex;
     justify-content: space-between;
     border-bottom: 1px solid var(--line);
-    padding: 11px 0;
+    padding: 12px 0;
+    min-height: 48px;
   }
   .mobile-lang {
     display: flex;
-    gap: 22px;
-    font-size: 12px;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: var(--text-small);
     color: var(--gold);
     margin-top: 15px;
   }
 }
-@media (max-width: 700px) {
+@media (max-width: 760px) {
   .nav-shell {
     width: calc(100% - 32px);
     min-height: 69px;
@@ -141,6 +146,6 @@
     display: none;
   }
   .nav-actions {
-    gap: 20px;
+    gap: 10px;
   }
 }
