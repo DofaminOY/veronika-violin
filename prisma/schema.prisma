@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+model Document {
+  key       String   @id
+  data      String
+  updatedAt DateTime @updatedAt
+}
+model Admin {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  totpSecret   String?
+  pendingTotp  String?
+  sessions     Session[]
+}
+model Session {
+  tokenHash String    @id
+  adminId   String
+  admin     Admin     @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  csrf      String
+  @@index([expiresAt])
+}
+model MediaFile {
+  id        String   @id
+  filename  String
+  urlKey    String   @unique
+  mime      String
+  size      Int
+  kind      String
+  storage   String
+  createdAt DateTime @default(now())
+}
+model Booking {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String
+  type      String
+  date      String
+  location  String
+  message   String
+  language  String
+  status    String   @default("new")
+  emailState String   @default("not_configured")
+  createdAt DateTime @default(now())
+  @@index([createdAt])
+}

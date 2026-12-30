@@ -1,0 +1,13 @@
+import React from "react";
+import {hydrateRoot,createRoot} from "react-dom/client";
+import {Provider} from "react-redux";
+import {BrowserRouter} from "react-router-dom";
+import {App} from "./App";
+import {makeStore,type InitialState} from "./store/store";
+import {initialDocument} from "../shared/content";
+import "./styles.css";
+const raw=document.getElementById("initial-state")?.textContent;
+const initial:InitialState=raw?JSON.parse(raw):{document:initialDocument(),preview:false};
+const store=makeStore(initial);
+const tree=<Provider store={store}><BrowserRouter basename={initial.preview?"/preview":undefined}><App/></BrowserRouter></Provider>;
+const root=document.getElementById("root")!;if(root.children.length)hydrateRoot(root,tree);else createRoot(root).render(tree);

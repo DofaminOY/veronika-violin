@@ -1,0 +1,39 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run db:generate
+      - run: npm test
+      - run: npm run build
+      - name: Prisma migration
+        run: |
+          mkdir -p data
+          DATABASE_URL="file:$PWD/data/ci.db" npm run db:deploy
+      - name: HTTP smoke test
+        env:
+          DATABASE_URL: file:${{ github.workspace }}/data/ci.db
+          DATA_DIR: ./data
+          ADMIN_EMAIL: owner@example.test
+          ADMIN_PASSWORD: CI-Only-Test-Password-21
+          APP_ORIGIN: http://localhost:3000
+          PUBLIC_URL: http://localhost:3000
+          COOKIE_SECURE: "false"
+          NODE_ENV: production
+        run: |
+          npm start > /tmp/veronika.log 2>&1 &
+          trap 'kill $! || true' EXIT
+          node scripts/smoke.mjs
+      - name: Build Docker image
+        run: docker build -t veronika-violin:ci .
