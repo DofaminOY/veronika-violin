@@ -1,3 +1,4 @@
+import { useStudioText } from "../i18n/studioText";
 import styles from "./ContentEditor.module.css";
 import { useState } from "react";
 import {
@@ -10,7 +11,7 @@ import { useDraft } from "../hooks/useDraft";
 import { PageTitle } from "../ui/PageTitle";
 import { Panel } from "../ui/Panel";
 import { LanguageTabs } from "../ui/LanguageTabs";
-import { pretty } from "../utils/pretty";
+import { fieldLabel } from "../i18n/fieldLabels";
 
 const previousCopy = {
   "aboutBody": {
@@ -66,6 +67,7 @@ const previousCopy = {
 } as const;
 
 export function ContentEditor({ seo = false }: { seo?: boolean }) {
+  const { tr, language: adminLanguage } = useStudioText();
   const { draft, update } = useDraft();
   const [lang, setLang] = useState<Language>("de"),
     [group, setGroup] = useState(seo ? "SEO" : "Hero"),
@@ -76,19 +78,19 @@ export function ContentEditor({ seo = false }: { seo?: boolean }) {
       (!seo ||
         copyGroups["SEO"].includes(k) ||
         copyGroups["Footer & Legal"].includes(k)) &&
-      (k.toLowerCase().includes(q.toLowerCase()) ||
+      (k.toLowerCase().includes(q.toLowerCase()) || fieldLabel(k, adminLanguage).toLowerCase().includes(q.toLowerCase()) ||
         draft.copy[lang][k].toLowerCase().includes(q.toLowerCase())),
   );
   return (
     <>
       <PageTitle
-        title={seo ? "SEO & Sprachen" : "Website-Inhalte"}
-        desc="Sprachversionen separat pflegen · Änderungen bleiben zunächst im Entwurf."
+        title={seo ? tr("SEO & Sprachen") : tr("Website-Inhalte")}
+        desc={tr("Sprachversionen separat pflegen · Änderungen bleiben zunächst im Entwurf.")}
       />
       <div className="studio-toolbar">
         <LanguageTabs lang={lang} setLang={setLang} />
         {!seo && <button type="button" className="button" onClick={() => {
-          if (!window.confirm("Neue Künstlertexte in allen Sprachen übernehmen? Nur unveränderte Standardtexte werden ersetzt.")) return;
+          if (!window.confirm(tr("Neue Künstlertexte in allen Sprachen übernehmen? Nur unveränderte Standardtexte werden ersetzt."))) return;
           update(d => {
             for (const language of ["de", "en", "ru"] as const) {
               for (const key of Object.keys(previousCopy) as (keyof typeof previousCopy)[]) {
@@ -96,10 +98,10 @@ export function ContentEditor({ seo = false }: { seo?: boolean }) {
               }
             }
           });
-        }}>Künstlertexte übernehmen</button>}
+        }}> {tr("Künstlertexte übernehmen")} </button>}
         <input
           className="search-input"
-          placeholder="Text suchen…"
+          placeholder={tr("Text suchen…")}
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
@@ -115,15 +117,15 @@ export function ContentEditor({ seo = false }: { seo?: boolean }) {
                 setQ("");
               }}
             >
-              {g}
+              {tr(g)}
             </button>
           ))}
         </div>
-        <Panel title={q ? "Suchergebnisse" : group}>
+        <Panel title={q ? tr("Suchergebnisse") : tr(group)}>
           <div className="studio-form">
             {keys.map((k) => (
               <label key={k}>
-                {pretty(k)} <small>{k}</small>
+                {fieldLabel(k, adminLanguage)} <small>{k}</small>
                 {draft.copy[lang][k].length > 70 ||
                 /Body|Desc|Subtitle|Title|Consent/.test(k) ? (
                   <textarea
@@ -151,11 +153,9 @@ export function ContentEditor({ seo = false }: { seo?: boolean }) {
         </Panel>
       </div>
       {seo && (
-        <Panel title="Social Preview & Rechtliches">
+        <Panel title={tr("Social Preview & Rechtliches")}>
           <div className="studio-form">
-            <label>
-              Open Graph Bild
-              <select
+            <label> {tr("Open Graph Bild")} <select
                 value={draft.ogImage || ""}
                 onChange={(e) =>
                   update((d) => {
@@ -163,7 +163,7 @@ export function ContentEditor({ seo = false }: { seo?: boolean }) {
                   })
                 }
               >
-                <option value="">Kein Bild</option>
+                <option value=""> {tr("Kein Bild")} </option>
                 {draft.media
                   .filter((m) => m.kind === "image")
                   .map((m) => (
@@ -182,13 +182,8 @@ export function ContentEditor({ seo = false }: { seo?: boolean }) {
                     d.legalReviewed = e.target.checked;
                   })
                 }
-              />{" "}
-              Impressum und Datenschutz in DE, EN und RU sind rechtlich geprüft.
-            </label>
-            <p className="muted">
-              Canonical URLs, hreflang, SSR und Sitemap werden automatisch aus
-              den Sprachrouten erzeugt.
-            </p>
+              />{" "} {tr("Impressum und Datenschutz in DE, EN und RU sind rechtlich geprüft.")} </label>
+            <p className="muted"> {tr("Canonical URLs, hreflang, SSR und Sitemap werden automatisch aus den Sprachrouten erzeugt.")} </p>
           </div>
         </Panel>
       )}

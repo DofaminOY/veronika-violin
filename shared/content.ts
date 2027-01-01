@@ -146,13 +146,12 @@ export type MediaDevice = typeof mediaDevices[number];
 export const framingSchema = z.object({fit:z.enum(["cover","contain"]),x:z.number().min(0).max(100),y:z.number().min(0).max(100)});
 export type MediaFraming = z.infer<typeof framingSchema>;
 export const defaultFraming:MediaFraming={fit:"cover",x:50,y:50};
-export const mediaSchema = z.object({id:z.string().uuid(),kind:z.enum(["image","video","audio"]),title:localizedSchema,alt:localizedSchema,category:z.enum(["all",...services,...categories]),posterId:z.string().uuid().optional(),framing:z.object({desktop:framingSchema.optional(),tablet:framingSchema.optional(),mobile:framingSchema.optional()}).optional()});
+export const mediaSchema = z.object({id:z.string().uuid(),kind:z.enum(["image","video","audio"]),title:localizedSchema,alt:localizedSchema,category:z.enum(["all",...services,...categories]),album:z.string().trim().max(80).optional(),galleryHidden:z.boolean().optional(),posterId:z.string().uuid().optional(),framing:z.object({desktop:framingSchema.optional(),tablet:framingSchema.optional(),mobile:framingSchema.optional()}).optional()});
 export const trackSchema = z.object({id:z.string().uuid(),title:localizedSchema,category:z.enum(categories),mediaId:z.string().uuid().optional()});
 export const reviewSchema = z.object({id:z.string().uuid(),author:z.string().max(100),quote:z.object({de:z.string().max(2000),en:z.string().max(2000),ru:z.string().max(2000)}),approved:z.boolean()});
 export const dateSchema=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(v=>{const d=new Date(v+"T00:00:00.000Z");return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===v;}, "invalid date");
 const copySchema=z.object(Object.fromEntries(languages.map(l=>[l,z.object(Object.fromEntries(copyKeys.map(k=>[k,z.string().max(k==="legalBody"||k==="privacyBody"?30000:5000).default(defaultCopy[l][k])])))]))) as unknown as z.ZodType<Copy>;
 const mediaSlotSchema = z.string().uuid().nullable().default(null);
-
 const slotsSchema = z.object({
   hero: mediaSlotSchema,
   about: mediaSlotSchema,

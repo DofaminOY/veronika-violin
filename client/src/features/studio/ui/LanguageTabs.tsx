@@ -1,3 +1,4 @@
+import { useStudioText } from "../i18n/studioText";
 import {
   languages,
   languageNames,
@@ -11,8 +12,9 @@ export function LanguageTabs({
   lang: Language;
   setLang: (v: Language) => void;
 }) {
+  const { tr } = useStudioText();
   return (
-    <div className="lang-tabs">
+    <div className="lang-tabs" role="group" aria-label={tr("content.language")}>
       {languages.map((l) => (
         <button
           type="button"

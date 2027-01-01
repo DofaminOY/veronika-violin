@@ -1,3 +1,6 @@
+import styles from "./MediaManager.module.css";
+import { defaultCopy } from "../../../../../shared/content";
+import { useStudioText } from "../i18n/studioText";
 import { FramingEditor } from "./FramingEditor";
 import { Media } from "../../../components/media/Media";
 import {
@@ -29,8 +32,9 @@ export function MediaDetails({
   selectedUpdate,
   setSelected,
 }: Props) {
+  const { tr, language: adminLanguage } = useStudioText();
   return (
-    <Panel title="Medium bearbeiten">
+    <Panel title={tr("Medium bearbeiten")}>
       <div className="studio-grid">
         <div className="media-edit-preview">
           <Media doc={draft} item={current} lang={lang} />
@@ -38,7 +42,8 @@ export function MediaDetails({
         <div className="studio-form">
           <LanguageTabs lang={lang} setLang={setLang} />
           <label>
-            Titel ({lang.toUpperCase()})
+            {" "}
+            {tr("Titel (")} {lang.toUpperCase()})
             <input
               value={current.title[lang]}
               onChange={(e) =>
@@ -49,7 +54,8 @@ export function MediaDetails({
             />
           </label>
           <label>
-            Alt-Text / Beschreibung
+            {" "}
+            {tr("Alt-Text / Beschreibung")}{" "}
             <input
               value={current.alt[lang]}
               onChange={(e) =>
@@ -60,7 +66,8 @@ export function MediaDetails({
             />
           </label>
           <label>
-            Kategorie
+            {" "}
+            {tr("Kategorie")}{" "}
             <select
               value={current.category}
               onChange={(e) =>
@@ -69,22 +76,54 @@ export function MediaDetails({
                 })
               }
             >
-              <option value="all">Alle</option>
+              <option value="all"> {tr("Alle")} </option>
               {services.map((s) => (
                 <option key={s} value={s}>
-                  {draft.copy.de[serviceKey(s, "Title")]}
+                  {defaultCopy[adminLanguage][serviceKey(s, "Title")]}
                 </option>
               ))}
-              {categories.map((c) => (
-                <option key={c} value={c}>
-                  {draft.copy.de[("category_" + c) as CopyKey]}
-                </option>
-              ))}
+              {categories
+                .filter((c) => !services.some((s) => s === c))
+                .map((c) => (
+                  <option key={c} value={c}>
+                    {defaultCopy[adminLanguage][("category_" + c) as CopyKey]}
+                  </option>
+                ))}
             </select>
           </label>
+          {current.kind !== "audio" && (
+            <>
+              <label>
+                {tr("media.album")}
+                <input
+                  value={current.album || ""}
+                  maxLength={80}
+                  onChange={(e) =>
+                    selectedUpdate((m) => {
+                      m.album = e.target.value;
+                    })
+                  }
+                />
+              </label>
+              <label className={styles["bulk-check"]}>
+                <input
+                  type="checkbox"
+                  checked={!current.galleryHidden}
+                  onChange={(e) =>
+                    selectedUpdate((m) => {
+                      if (e.target.checked) delete m.galleryHidden;
+                      else m.galleryHidden = true;
+                    })
+                  }
+                />
+                {tr("media.showGallery")}
+              </label>
+            </>
+          )}
           {current.kind === "video" && (
             <label>
-              Poster / Cover
+              {" "}
+              {tr("Poster / Cover")}{" "}
               <select
                 value={current.posterId || ""}
                 onChange={(e) =>
@@ -94,7 +133,7 @@ export function MediaDetails({
                   })
                 }
               >
-                <option value="">Kein Poster</option>
+                <option value=""> {tr("Kein Poster")} </option>
                 {draft.media
                   .filter((m) => m.kind === "image")
                   .map((m) => (
@@ -106,7 +145,8 @@ export function MediaDetails({
             </label>
           )}
           <AdminButton variant="secondary" onClick={() => setSelected(null)}>
-            Schließen
+            {" "}
+            {tr("Schließen")}{" "}
           </AdminButton>
         </div>
       </div>

@@ -1,3 +1,5 @@
+import { defaultCopy } from "../../../../../shared/content";
+import { useStudioText } from "../i18n/studioText";
 import { useState } from "react";
 import { Trash2, Plus } from "lucide-react";
 import {
@@ -15,13 +17,14 @@ import { Panel } from "../ui/Panel";
 import { LanguageTabs } from "../ui/LanguageTabs";
 
 export function RepertoireEditor() {
+  const { tr, language: adminLanguage } = useStudioText();
   const { draft, update } = useDraft();
   const [lang, setLang] = useState<Language>("de");
   return (
     <>
       <PageTitle
-        title="Repertoire bearbeiten"
-        desc="Titel · Kategorien · eigene Audioaufnahmen"
+        title={tr("Repertoire bearbeiten")}
+        desc={tr("Titel · Kategorien · eigene Audioaufnahmen")}
       >
         <AdminButton
           onClick={() =>
@@ -34,18 +37,16 @@ export function RepertoireEditor() {
             )
           }
         >
-          <Plus size={17} /> Titel hinzufügen
-        </AdminButton>
+          <Plus size={17} /> {tr("Titel hinzufügen")} </AdminButton>
       </PageTitle>
       <LanguageTabs lang={lang} setLang={setLang} />
       {draft.repertoire.length === 0 && (
-        <p className="empty-note">Noch keine Titel vorhanden.</p>
+        <p className="empty-note"> {tr("Noch keine Titel vorhanden.")} </p>
       )}
       {draft.repertoire.map((r, i) => (
         <Panel key={r.id}>
           <div className="form-grid studio-form">
-            <label>
-              Titel ({lang})
+            <label> {tr("Titel (")} {lang})
               <input
                 value={r.title[lang]}
                 onChange={(e) =>
@@ -55,9 +56,7 @@ export function RepertoireEditor() {
                 }
               />
             </label>
-            <label>
-              Kategorie
-              <select
+            <label> {tr("Kategorie")} <select
                 value={r.category}
                 onChange={(e) =>
                   update((d) => {
@@ -68,14 +67,12 @@ export function RepertoireEditor() {
               >
                 {categories.map((c) => (
                   <option key={c} value={c}>
-                    {draft.copy.de[("category_" + c) as CopyKey]}
+                    {defaultCopy[adminLanguage][("category_" + c) as CopyKey]}
                   </option>
                 ))}
               </select>
             </label>
-            <label>
-              Audio-Datei
-              <select
+            <label> {tr("Audio-Datei")} <select
                 value={r.mediaId || ""}
                 onChange={(e) =>
                   update((d) => {
@@ -85,7 +82,7 @@ export function RepertoireEditor() {
                   })
                 }
               >
-                <option value="">Ohne Audio</option>
+                <option value=""> {tr("Ohne Audio")} </option>
                 {draft.media
                   .filter((m) => m.kind === "audio")
                   .map((m) => (
@@ -98,14 +95,13 @@ export function RepertoireEditor() {
             <AdminButton
               variant="danger"
               onClick={() => {
-                if (confirm("Titel entfernen?"))
+                if (confirm(tr("Titel entfernen?")))
                   update((d) => {
                     d.repertoire.splice(i, 1);
                   });
               }}
             >
-              <Trash2 size={16} /> Entfernen
-            </AdminButton>
+              <Trash2 size={16} /> {tr("Entfernen")} </AdminButton>
           </div>
         </Panel>
       ))}

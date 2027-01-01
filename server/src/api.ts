@@ -1,3 +1,4 @@
+import { UPLOAD_WINDOW_LIMIT } from "../../shared/mediaLibrary.js";
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
 import multer from "multer";
@@ -61,7 +62,7 @@ const bookingLimiter = rateLimit({
 });
 const uploadLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 30,
+  limit: UPLOAD_WINDOW_LIMIT,
   standardHeaders: "draft-8",
   legacyHeaders: false,
   message: { error: "RATE_LIMIT" },

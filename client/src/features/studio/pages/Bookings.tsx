@@ -1,3 +1,5 @@
+import { defaultCopy, serviceKey } from "../../../../../shared/content";
+import { useStudioText } from "../i18n/studioText";
 import styles from "./Bookings.module.css";
 import { useState } from "react";
 import { ChevronDown, Trash2 } from "lucide-react";
@@ -11,6 +13,7 @@ import { Notice } from "../ui/Notice";
 import { statusLabels } from "../utils/statusLabels";
 
 export function Bookings() {
+  const { tr, language: adminLanguage } = useStudioText();
   const { data: entries = [], isLoading, isError } = api.useBookingsQuery();
   const [change] = api.useBookingStatusMutation();
   const [del] = api.useDeleteBookingMutation();
@@ -20,8 +23,8 @@ export function Bookings() {
   return (
     <>
       <PageTitle
-        title="Buchungsanfragen"
-        desc="Neue Anfragen · Bearbeitung · Bestätigung · Archiv"
+        title={tr("Buchungsanfragen")}
+        desc={tr("Neue Anfragen · Bearbeitung · Bestätigung · Archiv")}
       />
       <div className="lang-tabs">
         {["all", "new", "in_progress", "confirmed", "archived"].map((k) => (
@@ -31,16 +34,16 @@ export function Bookings() {
             onClick={() => setFilter(k)}
           >
             {k === "all"
-              ? "Alle"
-              : statusLabels[k as keyof typeof statusLabels]}
+              ? tr("Alle")
+              : tr(statusLabels[k as keyof typeof statusLabels])}
           </button>
         ))}
       </div>
-      <Notice value={notice} error />
+      <Notice value={tr(notice)} error />
       {isLoading ? (
-        <p>Wird geladen…</p>
+        <p> {tr("Wird geladen…")} </p>
       ) : isError ? (
-        <p className="error">Anfragen konnten nicht geladen werden.</p>
+        <p className="error"> {tr("Anfragen konnten nicht geladen werden.")} </p>
       ) : (
         <div className="bookings-list">
           {entries
@@ -59,11 +62,11 @@ export function Bookings() {
                   <span>
                     {b.date}
                     <small>
-                      {b.type} · {b.location}
+                      {defaultCopy[adminLanguage][serviceKey(b.type, "Title")]} · {b.location}
                     </small>
                   </span>
                   <span className={"status " + b.status}>
-                    {statusLabels[b.status]}
+                    {tr(statusLabels[b.status])}
                   </span>
                   <ChevronDown size={19} />
                 </button>
@@ -71,20 +74,17 @@ export function Bookings() {
                   <div className={styles["booking-detail"]}>
                     <div>
                       <p>
-                        <strong>Telefon:</strong> {b.phone || "—"}
+                        <strong> {tr("Telefon:")} </strong> {b.phone || "—"}
                       </p>
                       <p>
-                        <strong>Wünsche:</strong> {b.message || "—"}
+                        <strong> {tr("Wünsche:")} </strong> {b.message || "—"}
                       </p>
-                      <p>
-                        Sprache: {b.language.toUpperCase()} · E-Mail:{" "}
-                        {b.emailState}
+                      <p> {tr("Sprache:")} {b.language.toUpperCase()} {tr("· E-Mail:")} {" "}
+                        {tr(b.emailState)}
                       </p>
                     </div>
                     <div className="studio-form">
-                      <label>
-                        Status
-                        <select
+                      <label> {tr("Status")} <select
                           value={b.status}
                           onChange={async (e) => {
                             try {
@@ -101,7 +101,7 @@ export function Bookings() {
                         >
                           {Object.entries(statusLabels).map(([v, l]) => (
                             <option value={v} key={v}>
-                              {l}
+                              {tr(l)}
                             </option>
                           ))}
                         </select>
@@ -109,13 +109,11 @@ export function Bookings() {
                       <a
                         href={"mailto:" + b.email}
                         className="admin-button secondary"
-                      >
-                        Antworten
-                      </a>
+                      > {tr("Antworten")} </a>
                       <AdminButton
                         variant="danger"
                         onClick={async () => {
-                          if (confirm("Anfrage endgültig löschen?"))
+                          if (confirm(tr("Anfrage endgültig löschen?")))
                             try {
                               await del(b.id).unwrap();
                             } catch (e) {
@@ -123,8 +121,7 @@ export function Bookings() {
                             }
                         }}
                       >
-                        <Trash2 size={16} /> Löschen
-                      </AdminButton>
+                        <Trash2 size={16} /> {tr("Löschen")} </AdminButton>
                     </div>
                   </div>
                 )}
@@ -133,7 +130,7 @@ export function Bookings() {
         </div>
       )}
       {!entries.length && !isLoading && (
-        <p className="empty-note">Noch keine Anfragen vorhanden.</p>
+        <p className="empty-note"> {tr("Noch keine Anfragen vorhanden.")} </p>
       )}
     </>
   );

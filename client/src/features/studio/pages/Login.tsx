@@ -1,3 +1,5 @@
+import { useStudioText } from "../i18n/studioText";
+import { AdminLanguageSwitcher } from "../i18n/AdminLanguageSwitcher";
 import styles from "./Login.module.css";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
@@ -8,6 +10,7 @@ import { AdminButton } from "../ui/AdminButton";
 import { Notice } from "../ui/Notice";
 
 export function Login() {
+  const { tr, language: adminLanguage } = useStudioText();
   const dispatch = useAppDispatch();
   const [login, { isLoading }] = api.useLoginMutation();
   const [error, setError] = useState(""),
@@ -29,7 +32,7 @@ export function Login() {
     }
   };
   return (
-    <div className="studio-login">
+    <div className="studio-login" lang={adminLanguage}>
       <Link className="wordmark" to="/de">
         <span>VERONIKA</span>
         <small>S T U D I O</small>
@@ -38,15 +41,12 @@ export function Login() {
         <div className={styles["login-icon"]}>
           <Lock size={24} />
         </div>
-        <h1>Anmelden</h1>
-        <p>Geschützter Zugang zum Studio.</p>
-        <label>
-          E-Mail
-          <input type="email" name="email" autoComplete="username" required />
+        <AdminLanguageSwitcher />
+        <h1> {tr("Anmelden")} </h1>
+        <p> {tr("Geschützter Zugang zum Studio.")} </p>
+        <label> {tr("E-Mail")} <input type="email" name="email" autoComplete="username" required />
         </label>
-        <label>
-          Passwort
-          <input
+        <label> {tr("Passwort")} <input
             type="password"
             name="password"
             autoComplete="current-password"
@@ -55,8 +55,8 @@ export function Login() {
         </label>
         <label>
           {needsCode
-            ? "Authenticator- oder Wiederherstellungscode *"
-            : "Authenticator- oder Wiederherstellungscode (falls aktiviert)"}
+            ? tr("Authenticator- oder Wiederherstellungscode *")
+            : tr("Authenticator- oder Wiederherstellungscode (falls aktiviert)")}
           <input
             name="code"
             pattern="([0-9]{6}|[A-Fa-f0-9]{32})"
@@ -65,13 +65,11 @@ export function Login() {
             autoComplete="one-time-code"
           />
         </label>
-        <Notice value={error} error />
+        <Notice value={tr(error)} error />
         <AdminButton type="submit" disabled={isLoading}>
-          {isLoading ? "Anmeldung…" : "Anmelden"} <ArrowUpRight size={17} />
+          {isLoading ? tr("Anmeldung…") : tr("Anmelden")} <ArrowUpRight size={17} />
         </AdminButton>
-        <Link to="/de" className="text-link">
-          Zur Website
-        </Link>
+        <Link to="/de" className="text-link"> {tr("Zur Website")} </Link>
       </form>
     </div>
   );

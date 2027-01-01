@@ -9,17 +9,66 @@ import {
   Search,
   Eye,
   Settings,
+  type LucideIcon,
 } from "lucide-react";
 
-export const nav = [
-  { to: "", label: "Dashboard", icon: LayoutDashboard },
-  { to: "media", label: "Medien", icon: Images },
-  { to: "content", label: "Website-Texte", icon: FileText },
-  { to: "repertoire", label: "Repertoire", icon: Music2 },
-  { to: "reviews", label: "Kundenstimmen", icon: MessageSquare },
-  { to: "bookings", label: "Anfragen", icon: Inbox },
-  { to: "calendar", label: "Kalender", icon: CalendarDays },
-  { to: "seo", label: "SEO & Sprachen", icon: Search },
-  { to: "preview", label: "Vorschau", icon: Eye },
-  { to: "settings", label: "Sicherheit", icon: Settings },
+import type { AdminTranslationKey } from "../i18n/translations";
+
+interface StudioNavigationItem {
+  to: string;
+  label: AdminTranslationKey;
+  icon: LucideIcon;
+}
+
+export const nav: StudioNavigationItem[] = [
+  {
+    to: "",
+    label: "nav.dashboard",
+    icon: LayoutDashboard,
+  },
+  {
+    to: "media",
+    label: "nav.media",
+    icon: Images,
+  },
+  {
+    to: "content",
+    label: "nav.content",
+    icon: FileText,
+  },
+  {
+    to: "repertoire",
+    label: "nav.repertoire",
+    icon: Music2,
+  },
+  {
+    to: "reviews",
+    label: "nav.reviews",
+    icon: MessageSquare,
+  },
+  {
+    to: "bookings",
+    label: "nav.bookings",
+    icon: Inbox,
+  },
+  {
+    to: "calendar",
+    label: "nav.calendar",
+    icon: CalendarDays,
+  },
+  {
+    to: "seo",
+    label: "nav.seo",
+    icon: Search,
+  },
+  {
+    to: "preview",
+    label: "nav.preview",
+    icon: Eye,
+  },
+  {
+    to: "settings",
+    label: "nav.security",
+    icon: Settings,
+  },
 ];

@@ -1,11 +1,15 @@
+import { useStudioText } from "../i18n/studioText";
 import styles from "../media/MediaManager.module.css";
 import { MediaDetails } from "../media/MediaDetails";
 import { MediaGrid } from "../media/MediaGrid";
 import { MediaSlots } from "../media/MediaSlots";
 import { useEffect, useState, useRef } from "react";
-import { Upload } from "lucide-react";
+import { useStore } from "react-redux";
+import { setMediaUploading } from "../../../store/studioSlice";
+import { Upload, Search, X } from "lucide-react";
 import {
   api,
+  type RootState,
   errorCode,
   editDraft,
   useAppDispatch,
@@ -13,11 +17,23 @@ import {
 } from "../../../store/store";
 import {
   loc,
-  slotNames,
+  local,
+  categories,
+  services,
+  defaultCopy,
+  serviceKey,
+  type CopyKey,
   type SiteDocument,
   type Language,
   type MediaItem,
 } from "../../../../../shared/content";
+import {
+  MAX_MEDIA,
+  MAX_UPLOAD_BATCH,
+  visibleSelection,
+  updateMediaGroup,
+  removeMediaGroup,
+} from "../../../../../shared/mediaLibrary";
 import { message } from "../utils/errorMessage";
 import { useDraft } from "../hooks/useDraft";
 import { AdminButton } from "../ui/AdminButton";
@@ -26,15 +42,39 @@ import { Panel } from "../ui/Panel";
 import { Notice } from "../ui/Notice";
 import { LanguageTabs } from "../ui/LanguageTabs";
 
+type UploadJob = {
+  file: File;
+  status:
+    "waiting" | "uploading" | "processing" | "done" | "duplicate" | "failed";
+  percent: number | null;
+  error?: string;
+};
+const MB = 1024 * 1024;
+
+const sizeLabel = (bytes: number) =>
+  bytes >= MB
+    ? (bytes / MB).toFixed(1) + " MB"
+    : Math.max(1, Math.round(bytes / 1024)) + " KB";
+
 export function MediaManager() {
+  const { tr, language: adminLanguage } = useStudioText();
   const { draft, update } = useDraft();
   const dispatch = useAppDispatch();
+  const store = useStore<RootState>();
+  const busy = useAppSelector((s) => s.studio.mediaUploading);
   const [lang, setLang] = useState<Language>("de"),
     [filter, setFilter] = useState("all"),
     [selected, setSelected] = useState<string | null>(null),
     [notice, setNotice] = useState(""),
     [err, setErr] = useState(false),
-    [busy, setBusy] = useState(false);
+    [jobs, setJobs] = useState<UploadJob[]>([]),
+    [dragging, setDragging] = useState(false),
+    [search, setSearch] = useState(""),
+    [sort, setSort] = useState("manual"),
+    [marked, setMarked] = useState<string[]>([]),
+    [albumFilter, setAlbumFilter] = useState<string | null>(null),
+    [groupCategory, setGroupCategory] = useState<MediaItem["category"]>("all"),
+    [groupAlbum, setGroupAlbum] = useState("");
   const [upload] = api.useUploadMutation();
   const [removeFile] = api.useRemoveFileMutation();
   const { data: files = [] } = api.useFilesQuery();
@@ -49,64 +89,160 @@ export function MediaManager() {
       )
       .catch(() => {});
   }, [auth?.email, files.length]);
+  const fileMap = new Map(files.map((file) => [file.id, file]));
+  const albums = [
+    ...new Set(
+      draft.media
+        .map((m) => m.album)
+        .filter((value): value is string => !!value),
+    ),
+  ].sort((a, b) => a.localeCompare(b, lang));
+  const query = search.trim().toLocaleLowerCase();
   const visible = draft.media.filter(
-    (x) => filter === "all" || x.kind === filter,
+    (item) =>
+      (filter === "all" || item.kind === filter) &&
+      (albumFilter === null || (item.album || "") === albumFilter) &&
+      (!query ||
+        [
+          ...Object.values(item.title),
+          ...Object.values(item.alt),
+          fileMap.get(item.id)?.filename || "",
+          item.album || "",
+        ].some((value) => value.toLocaleLowerCase().includes(query))),
   );
+  if (sort === "name")
+    visible.sort((a, b) =>
+      local(a.title, lang).localeCompare(local(b.title, lang), lang),
+    );
+  if (sort === "newest")
+    visible.sort((a, b) =>
+      (fileMap.get(b.id)?.createdAt || "").localeCompare(
+        fileMap.get(a.id)?.createdAt || "",
+      ),
+    );
+  const selectedIds = visibleSelection(marked, visible);
+  const selectedSet = new Set(selectedIds);
+  const allSelected =
+    visible.length > 0 && selectedIds.length === visible.length;
+  const hasGalleryItems = visible.some(
+    (m) => selectedSet.has(m.id) && m.kind !== "audio",
+  );
+  const categoryOptions = [
+    ...new Set<MediaItem["category"]>(["all", ...services, ...categories]),
+  ];
+  const categoryLabel = (category: MediaItem["category"]): string => {
+    if (category === "all") return tr("Alle");
+    if (services.includes(category as (typeof services)[number]))
+      return defaultCopy[adminLanguage][
+        serviceKey(category as (typeof services)[number], "Title")
+      ];
+    return defaultCopy[adminLanguage][("category_" + category) as CopyKey];
+  };
+  const applyGroup = (patch: Parameters<typeof updateMediaGroup>[2]) => {
+    if (!selectedIds.length || busy) return;
+    update((doc) => updateMediaGroup(doc, selectedIds, patch));
+    setNotice("media.groupUpdated");
+    setErr(false);
+  };
   const current = draft.media.find((m) => m.id === selected);
-  const doUpload = async (list: FileList | null) => {
-    if (!list?.length || busy) return;
-    setBusy(true);
+  const doUpload = async (list: FileList | File[] | null) => {
+    const start = store.getState().studio;
+    if (!list?.length || start.mediaUploading || !start.auth || !start.draft)
+      return;
+    if (list.length > MAX_UPLOAD_BATCH) {
+      setNotice("media.batchLimit");
+      setErr(true);
+      return;
+    }
+    const csrf = start.auth.csrf;
+    dispatch(setMediaUploading(true));
     setNotice("");
     setErr(false);
-    const next = structuredClone(draft);
-    let n = 0;
-    for (const f of Array.from(list)) {
-      const body = new FormData();
-      body.append("file", f);
-      try {
-        const m = await upload(body).unwrap();
-        next.media.push(m);
-        n++;
-        setSelected(m.id);
-      } catch (e) {
-        setErr(true);
-        setNotice(f.name + ": " + message(errorCode(e)));
+    setFilter("all");
+    setSearch("");
+    setAlbumFilter(null);
+    setMarked([]);
+    const queue = Array.from(list, (file): UploadJob => ({
+      file,
+      status: "waiting",
+      percent: 0,
+    }));
+    setJobs(queue);
+    const change = (index: number, patch: Partial<UploadJob>) => {
+      setJobs((previous) =>
+        previous.map((job, i) => (i === index ? { ...job, ...patch } : job)),
+      );
+    };
+    try {
+      for (const [index, job] of queue.entries()) {
+        const { file } = job;
+        const state = store.getState().studio;
+        if (state.auth?.csrf !== csrf || !state.draft) break;
+        const error =
+          state.draft.media.length >= MAX_MEDIA
+            ? "media.limit"
+            : file.size > 100 * MB
+              ? message("FILE_TOO_LARGE")
+              : (file.type.startsWith("image/") ||
+                    /\.(jpe?g|png|webp|avif)$/i.test(file.name)) &&
+                  file.size > 25 * MB
+                ? message("IMAGE_TOO_LARGE")
+                : "";
+        if (error) {
+          change(index, { status: "failed", error });
+          continue;
+        }
+        change(index, { status: "uploading", percent: 0 });
+        const body = new FormData();
+        body.append("file", file);
+        try {
+          const media = await upload({
+            body,
+            onProgress: (percent) =>
+              change(index, {
+                percent,
+                status: percent === 100 ? "processing" : "uploading",
+              }),
+          }).unwrap();
+          const latest = store.getState().studio;
+          if (latest.auth?.csrf !== csrf || !latest.draft) break;
+          // A duplicate response reuses the already registered media ID.
+          if (latest.draft.media.some((item) => item.id === media.id)) {
+            change(index, { percent: 100, status: "duplicate" });
+            continue;
+          }
+          if (latest.draft.media.length >= MAX_MEDIA) {
+            change(index, { status: "failed", error: "media.recover" });
+            continue;
+          }
+          const next = structuredClone(latest.draft);
+          next.media.push(media);
+          dispatch(editDraft(next));
+          setSelected(media.id);
+          change(index, { percent: 100, status: "done" });
+        } catch (e) {
+          change(index, { status: "failed", error: message(errorCode(e)) });
+        }
       }
+    } finally {
+      if (store.getState().studio.auth?.csrf === csrf)
+        dispatch(setMediaUploading(false));
+      if (input.current) input.current.value = "";
     }
-    if (n) {
-      dispatch(editDraft(next));
-      if (n === list.length) {
-        setNotice(
-          n +
-            " Datei(en) hochgeladen. Entwurf speichern und veröffentlichen, wenn bereit.",
-        );
-        setErr(false);
-      }
-    }
-    setBusy(false);
-    if (input.current) input.current.value = "";
   };
-  const remove = (id: string) => {
+  const removeMany = (ids: string[]) => {
+    if (!ids.length || busy) return;
     if (
-      !confirm(
-        "Medium aus dem Entwurf entfernen? Die veröffentlichte Website bleibt bis zur nächsten Freigabe unverändert.",
-      )
+      !confirm(tr("media.removeConfirm").replace("{count}", String(ids.length)))
     )
       return;
-    update((d) => {
-      d.media = d.media.filter((m) => m.id !== id);
-      for (const slot of slotNames)
-        if (d.slots[slot] === id) d.slots[slot] = null;
-      d.media.forEach((m) => {
-        if (m.posterId === id) delete m.posterId;
-      });
-      d.repertoire.forEach((r) => {
-        if (r.mediaId === id) delete r.mediaId;
-      });
-      if (d.ogImage === id) d.ogImage = null;
-    });
-    if (selected === id) setSelected(null);
+    update((d) => removeMediaGroup(d, ids));
+    if (selected && ids.includes(selected)) setSelected(null);
+    setMarked((previous) => previous.filter((id) => !ids.includes(id)));
+    setNotice("media.groupRemoved");
+    setErr(false);
   };
+  const remove = (id: string) => removeMany([id]);
   const reorder = (from: string, to: string) =>
     update((d) => {
       const a = d.media.findIndex((m) => m.id === from),
@@ -127,48 +263,145 @@ export function MediaManager() {
   return (
     <>
       <PageTitle
-        title="Medienbibliothek"
-        desc="Fotos · Videos · Audio · Drag-and-drop Sortierung"
+        title={tr("Medienbibliothek")}
+        desc={tr("Fotos · Videos · Audio · Drag-and-drop Sortierung")}
       >
         <AdminButton disabled={busy} onClick={() => input.current?.click()}>
-          <Upload size={17} /> {busy ? "Upload…" : "Dateien hochladen"}
+          <Upload size={17} /> {busy ? tr("Upload…") : tr("Dateien hochladen")}
         </AdminButton>
       </PageTitle>
       <input
         ref={input}
         type="file"
         multiple
-        accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm,audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/flac"
+        accept=".jpg,.jpeg,.png,.webp,.avif,.mp4,.webm,.mp3,.wav,.ogg,.m4a,.flac"
         hidden
-        onChange={(e) => void doUpload(e.target.files)}
+        onChange={(e) => {
+          const selectedFiles = Array.from(e.currentTarget.files || []);
+          e.currentTarget.value = "";
+          void doUpload(selectedFiles);
+        }}
       />
-      <div
-        className={styles["dropzone"]}
-        onDragOver={(e) => e.preventDefault()}
+      <button
+        type="button"
+        className={
+          styles["dropzone"] + (dragging ? " " + styles["dragging"] : "")
+        }
+        onClick={() => input.current?.click()}
+        disabled={busy}
+        onDragOver={(e) => {
+          e.preventDefault();
+          if (!busy) setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
         onDrop={(e) => {
           e.preventDefault();
-          if (e.dataTransfer.files.length) void doUpload(e.dataTransfer.files);
+          setDragging(false);
+          if (!busy) void doUpload(e.dataTransfer.files);
         }}
       >
-        <Upload size={28} />
-        <strong>Dateien hier ablegen oder auswählen</strong>
+        <Upload size={30} aria-hidden="true" />
+        <strong>{tr("Dateien hier ablegen oder auswählen")}</strong>
+        <span className={styles["choose-files"]}>
+          {tr("Dateien hochladen")}
+        </span>
         <small>
-          JPG, PNG, WebP, AVIF · MP4, WebM · MP3, WAV, OGG, M4A · max. 100 MB
+          JPG, PNG, WebP, AVIF: 25 MB · MP4, WebM, MP3, WAV, OGG, M4A, FLAC: 100
+          MB · {tr("media.batchLimit")}
         </small>
-      </div>
-      <Notice value={notice} error={err} />
+      </button>
+      {jobs.length > 0 && (
+        <section
+          className={styles["upload-queue"]}
+          aria-label={tr("media.queue")}
+        >
+          <div className={styles["queue-heading"]}>
+            <strong>
+              {tr("media.queue")} ·{" "}
+              {
+                jobs.filter(
+                  (job) => job.status === "done" || job.status === "duplicate",
+                ).length
+              }
+              /{jobs.length}
+            </strong>
+            <div className={styles["queue-actions"]}>
+              {!busy &&
+                jobs.some(
+                  (job) =>
+                    job.status === "failed" && job.error !== "media.recover",
+                ) && (
+                  <AdminButton
+                    variant="secondary"
+                    onClick={() =>
+                      void doUpload(
+                        jobs
+                          .filter(
+                            (job) =>
+                              job.status === "failed" &&
+                              job.error !== "media.recover",
+                          )
+                          .map((job) => job.file),
+                      )
+                    }
+                  >
+                    {tr("media.retry")}
+                  </AdminButton>
+                )}
+              {!busy && (
+                <AdminButton variant="secondary" onClick={() => setJobs([])}>
+                  {tr("Schließen")}
+                </AdminButton>
+              )}
+            </div>
+          </div>
+          {jobs.map((job, index) => (
+            <div key={index} className={styles["queue-row"]}>
+              <div>
+                <strong>{job.file.name}</strong>
+                <small>
+                  {sizeLabel(job.file.size)} · {tr("media." + job.status)}
+                </small>
+              </div>
+              {job.status === "uploading" && (
+                <progress
+                  max={100}
+                  value={job.percent ?? undefined}
+                  aria-label={job.file.name}
+                />
+              )}
+              {job.status === "uploading" && job.percent !== null && (
+                <small>{job.percent}%</small>
+              )}
+              {job.status === "processing" && (
+                <progress aria-label={job.file.name} />
+              )}
+              {job.error && (
+                <small className={styles["danger-text"]}>{tr(job.error)}</small>
+              )}
+            </div>
+          ))}
+          {!busy && jobs.some((job) => job.status === "done") && (
+            <p role="status">{tr("media.saveHint")}</p>
+          )}
+        </section>
+      )}
+      <Notice value={tr(notice)} error={err} />
       <div className="studio-toolbar">
         <div className="lang-tabs">
           {[
-            ["all", "Alle"],
-            ["image", "Fotos"],
-            ["video", "Videos"],
-            ["audio", "Audio"],
+            ["all", tr("Alle")],
+            ["image", tr("Fotos")],
+            ["video", tr("Videos")],
+            ["audio", tr("Audio")],
           ].map(([key, label]) => (
             <button
               key={key}
               className={filter === key ? "active" : ""}
-              onClick={() => setFilter(key)}
+              onClick={() => {
+                setFilter(key);
+                setMarked([]);
+              }}
             >
               {label}
             </button>
@@ -176,7 +409,205 @@ export function MediaManager() {
         </div>
         <LanguageTabs lang={lang} setLang={setLang} />
       </div>
+      <div className={styles["library-tools"]}>
+        <label className={styles["library-search"]}>
+          <Search size={18} aria-hidden="true" />
+          <input
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setMarked([]);
+            }}
+            placeholder={tr("media.search")}
+            aria-label={tr("media.search")}
+          />
+          {search && (
+            <button
+              type="button"
+              aria-label={tr("media.clearSearch")}
+              onClick={() => {
+                setSearch("");
+                setMarked([]);
+              }}
+            >
+              <X size={18} />
+            </button>
+          )}
+        </label>
+        <select
+          value={sort}
+          onChange={(e) => setSort(e.target.value)}
+          aria-label={tr("media.sort")}
+        >
+          <option value="manual">{tr("media.manual")}</option>
+          <option value="newest">{tr("media.newest")}</option>
+          <option value="name">{tr("media.name")}</option>
+        </select>
+        <select
+          value={albumFilter === null ? "__all__" : "album:" + albumFilter}
+          aria-label={tr("media.albumFilter")}
+          onChange={(e) => {
+            setAlbumFilter(
+              e.target.value === "__all__" ? null : e.target.value.slice(6),
+            );
+            setMarked([]);
+          }}
+        >
+          <option value="__all__">{tr("media.allAlbums")}</option>
+          <option value="album:">{tr("media.noAlbum")}</option>
+          {albums.map((album) => (
+            <option value={"album:" + album} key={album}>
+              {album}
+            </option>
+          ))}
+        </select>
+        <small>
+          {visible.length}/{draft.media.length}
+        </small>
+      </div>
+      <section
+        className={styles["bulk-panel"]}
+        aria-label={tr("media.groupActions")}
+      >
+        <div className={styles["bulk-row"]}>
+          <label className={styles["bulk-check"]}>
+            <input
+              type="checkbox"
+              checked={allSelected}
+              disabled={busy || !visible.length}
+              ref={(input) => {
+                if (input)
+                  input.indeterminate = selectedIds.length > 0 && !allSelected;
+              }}
+              onChange={(e) =>
+                setMarked(
+                  e.target.checked ? visible.map((item) => item.id) : [],
+                )
+              }
+            />
+            {tr("media.selectAllVisible")}
+          </label>
+          <span role="status">
+            {tr("media.selectedCount")
+              .replace("{count}", String(selectedIds.length))
+              .replace("{total}", String(visible.length))}
+          </span>
+          {selectedIds.length > 0 && (
+            <AdminButton
+              variant="secondary"
+              disabled={busy}
+              onClick={() => setMarked([])}
+            >
+              {tr("media.clearSelection")}
+            </AdminButton>
+          )}
+        </div>
+        {selectedIds.length > 0 && (
+          <>
+            <div className={styles["bulk-row"]}>
+              <label>
+                {tr("Kategorie")}
+                <select
+                  value={groupCategory}
+                  onChange={(e) =>
+                    setGroupCategory(e.target.value as MediaItem["category"])
+                  }
+                >
+                  {categoryOptions.map((c) => (
+                    <option value={c} key={c}>
+                      {categoryLabel(c)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <AdminButton
+                variant="secondary"
+                disabled={busy}
+                onClick={() => applyGroup({ category: groupCategory })}
+              >
+                {tr("media.applyCategory")}
+              </AdminButton>
+            </div>
+            {hasGalleryItems && (
+              <div className={styles["bulk-row"]}>
+                <label>
+                  {tr("media.album")}
+                  <input
+                    list="studio-albums"
+                    value={groupAlbum}
+                    maxLength={80}
+                    onChange={(e) => setGroupAlbum(e.target.value)}
+                    placeholder={tr("media.albumPlaceholder")}
+                  />
+                  <datalist id="studio-albums">
+                    {albums.map((name) => (
+                      <option key={name} value={name} />
+                    ))}
+                  </datalist>
+                </label>
+                <AdminButton
+                  variant="secondary"
+                  disabled={busy || !groupAlbum.trim()}
+                  onClick={() => applyGroup({ album: groupAlbum })}
+                >
+                  {tr("media.applyAlbum")}
+                </AdminButton>
+                <AdminButton
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={() => applyGroup({ album: "" })}
+                >
+                  {tr("media.removeAlbum")}
+                </AdminButton>
+              </div>
+            )}
+            <div className={styles["bulk-row"]}>
+              {hasGalleryItems && (
+                <>
+                  <AdminButton
+                    disabled={busy}
+                    onClick={() => applyGroup({ galleryHidden: false })}
+                  >
+                    {tr("media.showGallery")}
+                  </AdminButton>
+                  <AdminButton
+                    variant="secondary"
+                    disabled={busy}
+                    onClick={() => applyGroup({ galleryHidden: true })}
+                  >
+                    {tr("media.hideGallery")}
+                  </AdminButton>
+                </>
+              )}
+              <AdminButton
+                variant="danger"
+                disabled={busy}
+                onClick={() => removeMany(selectedIds)}
+              >
+                {tr("media.removeSelected")}
+              </AdminButton>
+            </div>
+          </>
+        )}
+      </section>
       <MediaGrid
+        marked={selectedSet}
+        busy={busy}
+        toggleMarked={(id, checked) =>
+          setMarked((previous) =>
+            checked
+              ? [...new Set([...previous, id])]
+              : previous.filter((value) => value !== id),
+          )
+        }
+        canReorder={
+          sort === "manual" &&
+          !query &&
+          albumFilter === null &&
+          selectedIds.length === 0 &&
+          !busy
+        }
+        emptySearch={draft.media.length > 0}
         visible={visible}
         lang={lang}
         selected={selected}
@@ -196,10 +627,12 @@ export function MediaManager() {
       )}
       <MediaSlots draft={draft} lang={lang} update={update} />
       {orphan.length > 0 && (
-        <Panel title="Nicht verwendete Dateien">
+        <Panel title={tr("Nicht verwendete Dateien")}>
           <p className="muted">
-            Dateien, die in keinem Entwurf verwendet werden. Löschen ist
-            endgültig; die API schützt veröffentlichte Medien.
+            {" "}
+            {tr(
+              "Dateien, die in keinem Entwurf verwendet werden. Löschen ist endgültig; die API schützt veröffentlichte Medien.",
+            )}{" "}
           </p>
           {orphan.map((f) => (
             <div className="admin-list-row" key={f.id}>
@@ -209,6 +642,7 @@ export function MediaManager() {
               </span>
               <AdminButton
                 variant="secondary"
+                disabled={busy || draft.media.length >= MAX_MEDIA}
                 onClick={() =>
                   update((d) =>
                     d.media.push({
@@ -221,12 +655,14 @@ export function MediaManager() {
                   )
                 }
               >
-                Wieder hinzufügen
+                {" "}
+                {tr("Wieder hinzufügen")}{" "}
               </AdminButton>
               <AdminButton
                 variant="danger"
+                disabled={busy}
                 onClick={async () => {
-                  if (confirm("Datei endgültig löschen?"))
+                  if (confirm(tr("Datei endgültig löschen?")))
                     try {
                       await removeFile(f.id).unwrap();
                       setNotice("Datei gelöscht.");
@@ -237,7 +673,8 @@ export function MediaManager() {
                     }
                 }}
               >
-                Löschen
+                {" "}
+                {tr("Löschen")}{" "}
               </AdminButton>
             </div>
           ))}

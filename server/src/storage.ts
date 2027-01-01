@@ -14,6 +14,7 @@ import sharp from "sharp";
 import { db, getDoc } from "./db.js";
 import { dataDir } from "./config.js";
 import type { Response } from "express";
+import { mediaDigest, contentKey, withDigestLock } from "./mediaDigest.js";
 import { loc, type MediaItem } from "../../shared/content.js";
 sharp.concurrency(1);
 const bucket = process.env.S3_BUCKET || "";
@@ -69,49 +70,75 @@ export async function uploadMedia(
       mime = "image/webp";
       ext = "webp";
     }
-    const key = id + "." + ext,
-      size = (await fs.stat(source)).size;
-    if (s3)
-      await s3.send(
-        new PutObjectCommand({
-          Bucket: bucket,
-          Key: prefix + key,
-          Body: createReadStream(source),
-          ContentLength: size,
-          ContentType: mime,
-          CacheControl: "private, max-age=3600",
-        }),
-      );
-    else await fs.copyFile(source, path.join(dataDir, "uploads", key));
-    const filename = path.basename(file.originalname).slice(0, 200);
-    try {
-      await db.mediaFile.create({
-        data: {
-          id,
-          filename,
-          urlKey: key,
-          mime,
-          size,
-          kind,
-          storage: s3 ? "s3" : "local",
-        },
+    const size = (await fs.stat(source)).size;
+    const digest = await mediaDigest(source);
+    const storage = s3 ? "s3" : "local";
+    const key = contentKey(digest, storage, ext);
+    const item = (recordId: string, filename: string): MediaItem => {
+      const title = filename.replace(/\.[^.]*$/, "");
+      return {
+        id: recordId,
+        kind,
+        title: loc(title, title, title),
+        alt: loc("", "", ""),
+        category: "all",
+      };
+    };
+    return await withDigestLock(key, async () => {
+      const existing = await db.mediaFile.findUnique({
+        where: { urlKey: key },
       });
-    } catch (e) {
+      if (existing) return item(existing.id, existing.filename);
+
+      // Compare previously stored local files of the same encoded size and
+      // MIME type; no download or database migration is needed.
+      if (storage === "local") {
+        const candidates = await db.mediaFile.findMany({
+          where: {
+            storage,
+            size,
+            mime,
+            kind,
+            NOT: { urlKey: { startsWith: "sha256-" } },
+          },
+        });
+        for (const candidate of candidates) {
+          const oldDigest = await mediaDigest(
+            path.join(dataDir, "uploads", candidate.urlKey),
+          ).catch(() => null);
+          if (oldDigest === digest)
+            return item(candidate.id, candidate.filename);
+        }
+      }
+      const filename = path.basename(file.originalname).slice(0, 200);
       if (s3)
         await s3.send(
-          new DeleteObjectCommand({ Bucket: bucket, Key: prefix + key }),
+          new PutObjectCommand({
+            Bucket: bucket,
+            Key: prefix + key,
+            Body: createReadStream(source),
+            ContentLength: size,
+            ContentType: mime,
+            CacheControl: "private, max-age=3600",
+          }),
         );
-      else await fs.unlink(path.join(dataDir, "uploads", key)).catch(() => {});
-      throw e;
-    }
-    const title = filename.replace(/\.[^.]*$/, "");
-    return {
-      id,
-      kind,
-      title: loc(title, title, title),
-      alt: loc("", "", ""),
-      category: "all",
-    };
+      else await fs.copyFile(source, path.join(dataDir, "uploads", key));
+      try {
+        await db.mediaFile.create({
+          data: { id, filename, urlKey: key, mime, size, kind, storage },
+        });
+      } catch (error) {
+        // A second process may already have registered these exact bytes.
+        const winner = await db.mediaFile.findUnique({
+          where: { urlKey: key },
+        });
+        if (winner) return item(winner.id, winner.filename);
+        // Keep the content-addressed object on uncertain DB failure; a retry
+        // rewrites the identical bytes instead of deleting a possible winner.
+        throw error;
+      }
+      return item(id, filename);
+    });
   } finally {
     await fs.unlink(input).catch(() => {});
     if (optimized) await fs.unlink(optimized).catch(() => {});

@@ -24,3 +24,23 @@
 :global(.filters) button:hover {
   border-color: var(--gold);
 }
+.album-filter {
+  display: flex;
+  justify-content: center;
+  margin: 0 auto 24px;
+}
+.album-filter label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.album-filter select {
+  min-height: 44px;
+  max-width: 100%;
+  color: var(--gold-light);
+  background: #211e25;
+  border: 1px solid #4a424a;
+  border-radius: 5px;
+  padding: 8px 12px;
+}

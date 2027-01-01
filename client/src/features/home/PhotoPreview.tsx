@@ -7,7 +7,9 @@ import { SectionHead } from "../../components/ui/SectionHead";
 
 export function PhotoPreview() {
   const { doc, lang, t, href } = usePublic();
-  const photos = doc.media.filter((m) => m.kind === "image").slice(0, 3);
+  const photos = doc.media
+    .filter((m) => m.kind === "image" && !m.galleryHidden)
+    .slice(0, 3);
   return (
     <section className="section reveal">
       <div className="container">

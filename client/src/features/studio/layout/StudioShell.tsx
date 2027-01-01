@@ -1,9 +1,12 @@
+import { useStudioText } from "../i18n/studioText";
 import styles from "./StudioShell.module.css";
 import { useEffect, useState } from "react";
+import { useStore } from "react-redux";
 import { Link, NavLink, useLocation, Route, Routes } from "react-router-dom";
 import { LogOut, Menu, X, Save, Globe, ArrowUpRight } from "lucide-react";
 import {
   api,
+  type RootState,
   errorCode,
   loadDraft,
   setAuth,
@@ -11,6 +14,7 @@ import {
   useAppSelector,
 } from "../../../store/store";
 import { message } from "../utils/errorMessage";
+import { AdminLanguageSwitcher } from "../i18n/AdminLanguageSwitcher";
 import { nav } from "./navigation";
 import { AdminButton } from "../ui/AdminButton";
 import { Notice } from "../ui/Notice";
@@ -25,6 +29,9 @@ import { Preview } from "../pages/Preview";
 import { Security } from "../pages/Security";
 
 export function StudioShell() {
+  const { tr, language: adminLanguage } = useStudioText();
+  const store = useStore<RootState>();
+  const uploading = useAppSelector((s) => s.studio.mediaUploading);
   const dispatch = useAppDispatch(),
     auth = useAppSelector((s) => s.studio.auth)!,
     draft = useAppSelector((s) => s.studio.draft),
@@ -39,7 +46,10 @@ export function StudioShell() {
     [err, setErr] = useState(false),
     [mobile, setMobile] = useState(false);
   const locat = useLocation();
-  useEffect(() => setMobile(false), [locat.pathname]);
+  useEffect(() => {
+    setMobile(false);
+    window.scrollTo(0, 0);
+  }, [locat.pathname]);
   useEffect(() => {
     if (data && !draft) dispatch(loadDraft(data));
   }, [data, draft, dispatch]);
@@ -50,18 +60,23 @@ export function StudioShell() {
     }
   }, [error, dispatch]);
   useEffect(() => {
-    if (!dirty) return;
+    if (!dirty && !uploading) return;
     const fn = (e: BeforeUnloadEvent) => {
       e.preventDefault();
       e.returnValue = "";
     };
     window.addEventListener("beforeunload", fn);
     return () => window.removeEventListener("beforeunload", fn);
-  }, [dirty]);
+  }, [dirty, uploading]);
   const save = async () => {
-    if (!draft) return false;
+    if (!draft || store.getState().studio.mediaUploading) return false;
     try {
       const next = await saveDraft(draft).unwrap();
+      if (store.getState().studio.draft !== draft) {
+        setErr(false);
+        setNotice("media.newChanges");
+        return false;
+      }
       dispatch(loadDraft(next));
       setErr(false);
       setNotice("Entwurf gespeichert.");
@@ -75,7 +90,9 @@ export function StudioShell() {
   const publish = async () => {
     if (
       !confirm(
-        "Gespeicherten Entwurf auf der öffentlichen Website veröffentlichen?",
+        tr(
+          "Gespeicherten Entwurf auf der öffentlichen Website veröffentlichen?",
+        ),
       )
     )
       return;
@@ -90,7 +107,8 @@ export function StudioShell() {
       }
   };
   const doLogout = async () => {
-    if (dirty && !confirm("Ungespeicherte Änderungen verwerfen?")) return;
+    if (store.getState().studio.mediaUploading) return;
+    if (dirty && !confirm(tr("Ungespeicherte Änderungen verwerfen?"))) return;
     try {
       await logout().unwrap();
     } finally {
@@ -99,7 +117,7 @@ export function StudioShell() {
     }
   };
   return (
-    <div className={styles["studio-shell"]}>
+    <div className={styles["studio-shell"]} lang={adminLanguage}>
       <aside
         className={styles["studio-sidebar"] + " " + (mobile ? "open" : "")}
       >
@@ -110,10 +128,13 @@ export function StudioShell() {
         <button
           className={styles["studio-menu"]}
           onClick={() => setMobile(false)}
-          aria-label="Menü schließen"
+          aria-label={tr("Menü schließen")}
         >
           <X />
         </button>
+        <div style={{ marginBottom: 20 }}>
+          <AdminLanguageSwitcher />
+        </div>
         <nav>
           {nav.map((n) => (
             <NavLink
@@ -122,16 +143,16 @@ export function StudioShell() {
               to={"/admin" + (n.to ? "/" + n.to : "")}
             >
               <n.icon size={18} />
-              {n.label}
+              {tr(n.label)}
             </NavLink>
           ))}
         </nav>
         <div className={styles["sidebar-bottom"]}>
           <a href="/de" target="_blank" rel="noreferrer">
-            <Globe size={17} /> Website <ArrowUpRight size={14} />
+            <Globe size={17} /> {tr("Website")} <ArrowUpRight size={14} />
           </a>
-          <button onClick={() => void doLogout()}>
-            <LogOut size={18} /> Abmelden
+          <button disabled={uploading} onClick={() => void doLogout()}>
+            <LogOut size={18} /> {tr("Abmelden")}{" "}
           </button>
         </div>
       </aside>
@@ -140,7 +161,7 @@ export function StudioShell() {
           <button
             className={styles["studio-menu"]}
             onClick={() => setMobile(!mobile)}
-            aria-label="Studio menu"
+            aria-label={tr("Studio menu")}
             aria-expanded={mobile}
           >
             {mobile ? <X /> : <Menu />}
@@ -155,28 +176,41 @@ export function StudioShell() {
                 styles["draft-label"] + " " + (dirty ? styles["unsaved"] : "")
               }
             >
-              {dirty ? "Ungespeichert" : "Entwurf"}
+              {uploading
+                ? tr("media.uploading")
+                : dirty
+                  ? tr("Ungespeichert")
+                  : tr("Entwurf")}
             </span>
             <AdminButton
               variant="secondary"
               onClick={() => void save()}
-              disabled={saving || !draft}
+              disabled={uploading || saving || !draft}
             >
-              <Save size={16} /> <span>Speichern</span>
+              <Save size={16} />{" "}
+              <span> {saving ? tr("status.saving") : tr("Speichern")} </span>
             </AdminButton>
             <AdminButton
               onClick={() => void publish()}
-              disabled={publishing || saving || !draft}
+              disabled={uploading || publishing || saving || !draft}
             >
-              <Globe size={16} /> <span>Veröffentlichen</span>
+              <Globe size={16} />{" "}
+              <span>
+                {" "}
+                {publishing
+                  ? tr("status.publishing")
+                  : tr("Veröffentlichen")}{" "}
+              </span>
             </AdminButton>
           </div>
         </div>
         <main className={styles["studio-content"]}>
-          <Notice value={notice} error={err} />
+          <Notice value={tr(notice)} error={err} />
           {isLoading || !draft ? (
             <div className="studio-loading">
-              {error ? "Entwurf konnte nicht geladen werden." : "Studio lädt…"}
+              {error
+                ? tr("Entwurf konnte nicht geladen werden.")
+                : tr("Studio lädt…")}
             </div>
           ) : (
             <Routes>

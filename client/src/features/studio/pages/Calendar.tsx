@@ -1,3 +1,4 @@
+import { useStudioText } from "../i18n/studioText";
 import styles from "./Calendar.module.css";
 import { useState } from "react";
 import { X } from "lucide-react";
@@ -9,6 +10,7 @@ import { PageTitle } from "../ui/PageTitle";
 import { Panel } from "../ui/Panel";
 
 export function Calendar() {
+  const { tr, language: adminLanguage } = useStudioText();
   const { draft, update } = useDraft();
   const { data: bookings = [] } = api.useBookingsQuery();
   const [month, setMonth] = useState(today().slice(0, 7)),
@@ -33,8 +35,8 @@ export function Calendar() {
   return (
     <>
       <PageTitle
-        title="Verfügbarkeit"
-        desc="Klicken Sie auf freie Tage, um sie zu sperren. Bestätigte Anfragen sind automatisch belegt."
+        title={tr("Verfügbarkeit")}
+        desc={tr("Klicken Sie auf freie Tage, um sie zu sperren. Bestätigte Anfragen sind automatisch belegt.")}
       />
       <Panel>
         <div className={styles["calendar-header"]}>
@@ -42,7 +44,7 @@ export function Calendar() {
             ‹
           </AdminButton>
           <h2>
-            {new Intl.DateTimeFormat("de-DE", {
+            {new Intl.DateTimeFormat(adminLanguage, {
               month: "long",
               year: "numeric",
             }).format(first)}
@@ -52,7 +54,7 @@ export function Calendar() {
           </AdminButton>
         </div>
         <div className={styles["calendar-grid"]}>
-          {["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map((x) => (
+          {Array.from({length: 7}, (_, i) => new Intl.DateTimeFormat(adminLanguage, {weekday: "short", timeZone: "UTC"}).format(new Date(Date.UTC(2024, 0, i + 1)))).map((x) => (
             <span className={styles["calendar-day-label"]} key={x}>
               {x}
             </span>
@@ -84,20 +86,18 @@ export function Calendar() {
           })}
         </div>
         <div className="studio-toolbar">
-          <span className="status confirmed">Bestätigt</span>
-          <span className="status archived">Gesperrt</span>
+          <span className="status confirmed"> {tr("Bestätigt")} </span>
+          <span className="status archived"> {tr("Gesperrt")} </span>
         </div>
       </Panel>
-      <Panel title="Datum manuell hinzufügen">
+      <Panel title={tr("Datum manuell hinzufügen")}>
         <div className="studio-toolbar">
           <input
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
           />
-          <AdminButton disabled={!date} onClick={() => toggle(date)}>
-            Datum umschalten
-          </AdminButton>
+          <AdminButton disabled={!date} onClick={() => toggle(date)}> {tr("Datum umschalten")} </AdminButton>
         </div>
         <div className={styles["date-chips"]}>
           {draft.blockedDates.map((d) => (

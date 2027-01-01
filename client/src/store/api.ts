@@ -1,4 +1,8 @@
-import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import {
+  createApi,
+  fetchBaseQuery,
+  type FetchBaseQueryError,
+} from "@reduxjs/toolkit/query/react";
 import type {
   SiteDocument,
   MediaItem,
@@ -7,6 +11,76 @@ import type {
 } from "../../../shared/content";
 import type { StudioState, Auth } from "./studioSlice";
 type StateShape = { studio: StudioState };
+type UploadRequest = {
+  body: FormData;
+  onProgress: (percent: number | null) => void;
+};
+
+// XMLHttpRequest exposes real byte-transfer progress; 100% is not yet a
+// successful upload until the server has optimized/stored the media.
+function uploadWithProgress(
+  request: UploadRequest,
+  csrf: string | undefined,
+  signal: AbortSignal,
+): Promise<{ data: MediaItem } | { error: FetchBaseQueryError }> {
+  return new Promise((resolve) => {
+    const xhr = new XMLHttpRequest();
+    const fail = (code: string) =>
+      resolve({
+        error: { status: "CUSTOM_ERROR", error: code, data: { error: code } },
+      });
+    const abort = () => xhr.abort();
+    const cleanup = () => signal.removeEventListener("abort", abort);
+    if (!csrf) {
+      fail("UNAUTHORIZED");
+      return;
+    }
+    if (signal.aborted) {
+      fail("REQUEST_FAILED");
+      return;
+    }
+    xhr.open("POST", "/api/admin/media");
+    xhr.setRequestHeader("X-CSRF-Token", csrf);
+    xhr.responseType = "json";
+    xhr.timeout = 10 * 60 * 1000;
+    xhr.upload.onprogress = (event) =>
+      request.onProgress(
+        event.lengthComputable
+          ? Math.min(100, Math.floor((event.loaded / event.total) * 100))
+          : null,
+      );
+    xhr.upload.onload = () => request.onProgress(100);
+    xhr.onload = () => {
+      cleanup();
+      if (xhr.status >= 200 && xhr.status < 300 && xhr.response?.id) {
+        resolve({ data: xhr.response as MediaItem });
+      } else {
+        resolve({
+          error: {
+            status: xhr.status,
+            data: xhr.response ?? {
+              error: xhr.status === 413 ? "FILE_TOO_LARGE" : "REQUEST_FAILED",
+            },
+          },
+        });
+      }
+    };
+    xhr.onerror =
+      xhr.ontimeout =
+      xhr.onabort =
+        () => {
+          cleanup();
+          fail("REQUEST_FAILED");
+        };
+    signal.addEventListener("abort", abort, { once: true });
+    try {
+      xhr.send(request.body);
+    } catch {
+      cleanup();
+      fail("REQUEST_FAILED");
+    }
+  });
+}
 export const api = createApi({
   reducerPath: "api",
   baseQuery: fetchBaseQuery({
@@ -38,8 +112,13 @@ export const api = createApi({
     publish: b.mutation<{ ok: true }, void>({
       query: () => ({ url: "admin/publish", method: "POST" }),
     }),
-    upload: b.mutation<MediaItem, FormData>({
-      query: (body) => ({ url: "admin/media", method: "POST", body }),
+    upload: b.mutation<MediaItem, UploadRequest>({
+      queryFn: (request, { getState, signal }) =>
+        uploadWithProgress(
+          request,
+          (getState() as StateShape).studio.auth?.csrf,
+          signal,
+        ),
       invalidatesTags: ["Files"],
     }),
     files: b.query<

@@ -1,3 +1,5 @@
+import { defaultCopy, serviceKey } from "../../../../../shared/content";
+import { useStudioText } from "../i18n/studioText";
 import styles from "./Dashboard.module.css";
 import { Link } from "react-router-dom";
 import {
@@ -15,31 +17,31 @@ import { PageTitle } from "../ui/PageTitle";
 import { Panel } from "../ui/Panel";
 
 export function Dashboard() {
+  const { tr, language: adminLanguage } = useStudioText();
   const { draft } = useDraft(),
     { data: bookings = [] } = api.useBookingsQuery();
   return (
     <>
       <PageTitle
-        title="Willkommen im Studio"
-        desc="Website verwalten · Anfragen organisieren · Inhalte veröffentlichen"
+        title={tr("Willkommen im Studio")}
+        desc={tr("Website verwalten · Anfragen organisieren · Inhalte veröffentlichen")}
       >
         <Link
           className={"admin-button " + styles["primary"]}
           to="/admin/preview"
-        >
-          Vorschau <Eye size={16} />
+        > {tr("Vorschau")} <Eye size={16} />
         </Link>
       </PageTitle>
       <div className={styles["stat-grid"]}>
         {[
           {
-            label: "Neue Anfragen",
+            label: tr("Neue Anfragen"),
             n: bookings.filter((b) => b.status === "new").length,
             icon: Inbox,
           },
-          { label: "Medien im Entwurf", n: draft.media.length, icon: Images },
+          { label: tr("Medien im Entwurf"), n: draft.media.length, icon: Images },
           {
-            label: "Belegte Termine",
+            label: tr("Belegte Termine"),
             n: new Set([
               ...draft.blockedDates,
               ...bookings
@@ -59,7 +61,7 @@ export function Dashboard() {
         ))}
       </div>
       <div className="studio-grid">
-        <Panel title="Neue Anfragen">
+        <Panel title={tr("Neue Anfragen")}>
           {bookings
             .filter((b) => b.status === "new")
             .slice(0, 5)
@@ -68,26 +70,26 @@ export function Dashboard() {
                 <span>
                   {b.name}
                   <small>
-                    {b.date} · {b.type}
+                    {b.date} · {defaultCopy[adminLanguage][serviceKey(b.type, "Title")]}
                   </small>
                 </span>
-                <Link to="/admin/bookings">Öffnen</Link>
+                <Link to="/admin/bookings"> {tr("Öffnen")} </Link>
               </div>
             ))}
           {!bookings.some((b) => b.status === "new") && (
-            <p className="muted">Noch keine Anfragen vorhanden.</p>
+            <p className="muted"> {tr("Noch keine Anfragen vorhanden.")} </p>
           )}
         </Panel>
-        <Panel title="Schnellzugriff">
+        <Panel title={tr("Schnellzugriff")}>
           <div className={styles["quick-links"]}>
             <Link to="/admin/media">
-              <Upload size={19} /> Medien hochladen <ArrowUpRight size={17} />
+              <Upload size={19} /> {tr("Medien hochladen")} <ArrowUpRight size={17} />
             </Link>
             <Link to="/admin/content">
-              <FileText size={19} /> Texte bearbeiten <ArrowUpRight size={17} />
+              <FileText size={19} /> {tr("Texte bearbeiten")} <ArrowUpRight size={17} />
             </Link>
             <Link to="/admin/calendar">
-              <CalendarDays size={19} /> Kalender öffnen{" "}
+              <CalendarDays size={19} /> {tr("Kalender öffnen")} {" "}
               <ArrowUpRight size={17} />
             </Link>
           </div>

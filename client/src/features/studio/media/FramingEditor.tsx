@@ -1,3 +1,4 @@
+import { useStudioText } from "../i18n/studioText";
 import styles from "./FramingEditor.module.css";
 import { useState } from "react";
 import { Monitor, Tablet, Smartphone, RotateCcw } from "lucide-react";
@@ -25,6 +26,7 @@ export function FramingEditor({
   lang: Language;
   onChange: (device: MediaDevice, value?: MediaFraming) => void;
 }) {
+  const { tr, language: adminLanguage } = useStudioText();
   const [device, setDevice] = useState<MediaDevice>("mobile");
   const [shape, setShape] = useState<"hero" | "gallery" | "portrait">("hero");
   const f = framingFor(item, device);
@@ -32,17 +34,15 @@ export function FramingEditor({
   return (
     <section
       className={styles["framing-editor"]}
-      aria-label="Responsiver Bildausschnitt"
+      aria-label={tr("Responsiver Bildausschnitt")}
     >
       <header className={styles["framing-heading"]}>
         <div>
-          <h3>Responsiver Bildausschnitt</h3>
-          <p className="muted">
-            Je Gerät getrennt einstellen, ohne die Originaldatei zu verändern.
-          </p>
+          <h3> {tr("Responsiver Bildausschnitt")} </h3>
+          <p className="muted"> {tr("Je Gerät getrennt einstellen, ohne die Originaldatei zu verändern.")} </p>
         </div>
       </header>
-      <div className={styles["device-tabs"]} role="group" aria-label="Gerät">
+      <div className={styles["device-tabs"]} role="group" aria-label={tr("Gerät")}>
         {mediaDevices.map((d) => {
           const Icon = devices[d].icon;
           return (
@@ -55,7 +55,7 @@ export function FramingEditor({
             >
               <Icon size={20} />
               <span>
-                {devices[d].label}
+                {tr(devices[d].label)}
                 <small>{devices[d].detail}</small>
               </span>
             </button>
@@ -65,15 +65,15 @@ export function FramingEditor({
       <div className={styles["framing-controls"]}>
         <div className={styles["framing-stage"]}>
           <div className={styles["framing-preview-head"]}>
-            <span>Vorschau · {devices[device].label}</span>
+            <span> {tr("Vorschau ·")} {tr(devices[device].label)}</span>
             <select
-              aria-label="Vorschauformat"
+              aria-label={tr("Vorschauformat")}
               value={shape}
               onChange={(e) => setShape(e.target.value as typeof shape)}
             >
-              <option value="hero">Hero</option>
-              <option value="gallery">Galerie</option>
-              <option value="portrait">Porträt</option>
+              <option value="hero"> {tr("Hero")} </option>
+              <option value="gallery"> {tr("Galerie")} </option>
+              <option value="portrait"> {tr("Porträt")} </option>
             </select>
           </div>
           <div
@@ -104,21 +104,18 @@ export function FramingEditor({
           </div>
         </div>
         <div className={styles["framing-fields"] + " studio-form"}>
-          <label>
-            Bild anpassen
-            <select
-              aria-label="Bild anpassen"
+          <label> {tr("Bild anpassen")} <select
+              aria-label={tr("Bild anpassen")}
               value={f.fit}
               onChange={(e) =>
                 change({ fit: e.target.value as MediaFraming["fit"] })
               }
             >
-              <option value="cover">Rahmen ausfüllen (Cover)</option>
-              <option value="contain">Ganzes Bild zeigen (Contain)</option>
+              <option value="cover"> {tr("Rahmen ausfüllen (Cover)")} </option>
+              <option value="contain"> {tr("Ganzes Bild zeigen (Contain)")} </option>
             </select>
           </label>
-          <label>
-            Horizontal <output>{f.x}%</output>
+          <label> {tr("Horizontal")} <output>{f.x}%</output>
             <input
               type="range"
               min="0"
@@ -126,11 +123,10 @@ export function FramingEditor({
               step="1"
               value={f.x}
               onChange={(e) => change({ x: Number(e.target.value) })}
-              aria-label="Horizontaler Bildfokus"
+              aria-label={tr("Horizontaler Bildfokus")}
             />
           </label>
-          <label>
-            Vertikal <output>{f.y}%</output>
+          <label> {tr("Vertikal")} <output>{f.y}%</output>
             <input
               type="range"
               min="0"
@@ -138,7 +134,7 @@ export function FramingEditor({
               step="1"
               value={f.y}
               onChange={(e) => change({ y: Number(e.target.value) })}
-              aria-label="Vertikaler Bildfokus"
+              aria-label={tr("Vertikaler Bildfokus")}
             />
           </label>
           <button
@@ -146,12 +142,8 @@ export function FramingEditor({
             className="admin-button secondary"
             onClick={() => onChange(device)}
           >
-            <RotateCcw size={15} /> Gerät zurücksetzen
-          </button>
-          <p className="muted">
-            Die Bildvorschau zeigt ein Beispiel für den gewählten Bereich. Im
-            Vollbild wird das ganze Foto angezeigt.
-          </p>
+            <RotateCcw size={15} /> {tr("Gerät zurücksetzen")} </button>
+          <p className="muted"> {tr("Die Bildvorschau zeigt ein Beispiel für den gewählten Bereich. Im Vollbild wird das ganze Foto angezeigt.")} </p>
         </div>
       </div>
     </section>

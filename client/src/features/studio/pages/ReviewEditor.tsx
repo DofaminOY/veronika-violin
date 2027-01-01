@@ -1,3 +1,4 @@
+import { useStudioText } from "../i18n/studioText";
 import { useState } from "react";
 import { Trash2, Plus } from "lucide-react";
 import { loc, type Language } from "../../../../../shared/content";
@@ -9,13 +10,14 @@ import { Panel } from "../ui/Panel";
 import { LanguageTabs } from "../ui/LanguageTabs";
 
 export function ReviewEditor() {
+  const { tr, language: adminLanguage } = useStudioText();
   const { draft, update } = useDraft();
   const [lang, setLang] = useState<Language>("de");
   return (
     <>
       <PageTitle
-        title="Kundenstimmen"
-        desc="Nur echte, ausdrücklich freigegebene Rückmeldungen veröffentlichen."
+        title={tr("Kundenstimmen")}
+        desc={tr("Nur echte, ausdrücklich freigegebene Rückmeldungen veröffentlichen.")}
       >
         <AdminButton
           onClick={() =>
@@ -29,19 +31,16 @@ export function ReviewEditor() {
             )
           }
         >
-          <Plus size={17} /> Eintrag hinzufügen
-        </AdminButton>
+          <Plus size={17} /> {tr("Eintrag hinzufügen")} </AdminButton>
       </PageTitle>
       <LanguageTabs lang={lang} setLang={setLang} />
       {!draft.reviews.length && (
-        <p className="empty-note">Noch keine Bewertungen vorhanden.</p>
+        <p className="empty-note"> {tr("Noch keine Bewertungen vorhanden.")} </p>
       )}
       {draft.reviews.map((r, i) => (
         <Panel key={r.id}>
           <div className="studio-form">
-            <label>
-              Name / Kürzel
-              <input
+            <label> {tr("Name / Kürzel")} <input
                 value={r.author}
                 onChange={(e) =>
                   update((d) => {
@@ -50,8 +49,7 @@ export function ReviewEditor() {
                 }
               />
             </label>
-            <label>
-              Rückmeldung ({lang})
+            <label> {tr("Rückmeldung (")} {lang})
               <textarea
                 value={r.quote[lang]}
                 rows={4}
@@ -71,20 +69,17 @@ export function ReviewEditor() {
                     d.reviews[i].approved = e.target.checked;
                   })
                 }
-              />{" "}
-              Freigabe und Einwilligung liegen vor
-            </label>
+              />{" "} {tr("Freigabe und Einwilligung liegen vor")} </label>
             <AdminButton
               variant="danger"
               onClick={() => {
-                if (confirm("Kundenstimme entfernen?"))
+                if (confirm(tr("Kundenstimme entfernen?")))
                   update((d) => {
                     d.reviews.splice(i, 1);
                   });
               }}
             >
-              <Trash2 size={16} /> Entfernen
-            </AdminButton>
+              <Trash2 size={16} /> {tr("Entfernen")} </AdminButton>
           </div>
         </Panel>
       ))}

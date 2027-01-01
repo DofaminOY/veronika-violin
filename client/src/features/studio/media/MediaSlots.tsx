@@ -1,3 +1,5 @@
+import { defaultCopy } from "../../../../../shared/content";
+import { useStudioText } from "../i18n/studioText";
 import {
   local,
   services,
@@ -17,21 +19,19 @@ export function MediaSlots({
   lang: Language;
   update: Update;
 }) {
+  const { tr, language: adminLanguage } = useStudioText();
   return (
-    <Panel title="Medien auf der Website platzieren">
-      <p className="muted">
-        Weisen Sie eigene Bilder oder Videos den vorgesehenen Bereichen zu. Ohne
-        Zuordnung bleibt der Platzhalter sichtbar.
-      </p>
+    <Panel title={tr("Medien auf der Website platzieren")}>
+      <p className="muted"> {tr("Weisen Sie eigene Bilder oder Videos den vorgesehenen Bereichen zu. Ohne Zuordnung bleibt der Platzhalter sichtbar.")} </p>
       <div className="studio-grid">
         <div className="studio-form">
           {slotNames.slice(0, 3).map((s) => (
             <label key={s}>
               {s === "hero"
-                ? "Hauptmedium (Hero)"
+                ? tr("Hauptmedium (Hero)")
                 : s === "about"
-                  ? "Porträt"
-                  : "Showreel"}
+                  ? tr("Porträt")
+                  : tr("Showreel")}
               <select
                 value={draft.slots[s] || ""}
                 onChange={(e) =>
@@ -40,7 +40,7 @@ export function MediaSlots({
                   })
                 }
               >
-                <option value="">Platzhalter</option>
+                <option value=""> {tr("Platzhalter")} </option>
                 {draft.media
                   .filter(
                     (m) =>
@@ -59,7 +59,7 @@ export function MediaSlots({
         <div className="studio-form">
           {services.map((s) => (
             <label key={s}>
-              {draft.copy.de[serviceKey(s, "Title")]}
+              {defaultCopy[adminLanguage][serviceKey(s, "Title")]}
               <select
                 value={draft.slots[s] || ""}
                 onChange={(e) =>
@@ -68,7 +68,7 @@ export function MediaSlots({
                   })
                 }
               >
-                <option value="">Platzhalter</option>
+                <option value=""> {tr("Platzhalter")} </option>
                 {draft.media
                   .filter((m) => m.kind === "image")
                   .map((m) => (

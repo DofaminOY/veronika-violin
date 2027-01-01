@@ -1,3 +1,4 @@
+import { useStudioText } from "../i18n/studioText";
 import styles from "./Preview.module.css";
 import { Save, Globe, ArrowUpRight } from "lucide-react";
 import { useAppSelector } from "../../../store/store";
@@ -19,16 +20,17 @@ export function Preview({
   save: () => Promise<boolean>;
   publish: () => Promise<void>;
 }) {
+  const { tr, language: adminLanguage } = useStudioText();
   const { draft } = useDraft(),
     dirty = useAppSelector((s) => s.studio.dirty);
   return (
     <>
       <PageTitle
-        title="Vorschau & Veröffentlichung"
-        desc="Entwurf prüfen, in allen Sprachen ansehen und erst dann freigeben."
+        title={tr("Vorschau & Veröffentlichung")}
+        desc={tr("Entwurf prüfen, in allen Sprachen ansehen und erst dann freigeben.")}
       />
       <div className="studio-grid">
-        <Panel title="Hero-Vorschau">
+        <Panel title={tr("Hero-Vorschau")}>
           <div className="preview-media">
             <Media
               doc={draft}
@@ -39,14 +41,13 @@ export function Preview({
           <h2>{draft.copy.de.heroTitle}</h2>
           <p>{draft.copy.de.heroSubtitle}</p>
         </Panel>
-        <Panel title="Veröffentlichungsstatus">
+        <Panel title={tr("Veröffentlichungsstatus")}>
           <div className="studio-form">
             <span className="status">
-              {dirty ? "Ungespeicherte Änderungen" : "Entwurf gespeichert"}
+              {dirty ? tr("Ungespeicherte Änderungen") : tr("Entwurf gespeichert")}
             </span>
             <AdminButton onClick={() => void save()}>
-              <Save size={17} /> Entwurf speichern
-            </AdminButton>
+              <Save size={17} /> {tr("Entwurf speichern")} </AdminButton>
             {languages.map((l) => (
               <a
                 key={l}
@@ -62,16 +63,12 @@ export function Preview({
                   if (dirty) e.preventDefault();
                 }}
               >
-                {languageNames[l]} ansehen <ArrowUpRight size={17} />
+                {languageNames[l]} {tr("ansehen")} <ArrowUpRight size={17} />
               </a>
             ))}
-            <p className="muted">
-              Vorschau ist nur mit gültigem Studio-Login erreichbar. Das
-              Anfrageformular sendet dort nichts.
-            </p>
+            <p className="muted"> {tr("Vorschau ist nur mit gültigem Studio-Login erreichbar. Das Anfrageformular sendet dort nichts.")} </p>
             <AdminButton onClick={() => void publish()}>
-              <Globe size={17} /> Veröffentlichen
-            </AdminButton>
+              <Globe size={17} /> {tr("Veröffentlichen")} </AdminButton>
           </div>
         </Panel>
       </div>

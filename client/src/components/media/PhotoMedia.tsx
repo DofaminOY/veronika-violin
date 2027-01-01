@@ -57,7 +57,9 @@ export function PhotoViewerProvider({
   const [view, setView] = useState<Selection | null>(null);
   const trigger = useRef<HTMLElement | null>(null);
   const openPhoto: OpenPhoto = (item, group, element) => {
-    const items = (group || doc.media).filter((m) => m.kind === "image");
+    const items = (group || doc.media).filter(
+      (m) => m.kind === "image" && (!m.galleryHidden || m.id === item.id),
+    );
     const index = items.findIndex((m) => m.id === item.id);
     if (index < 0) return;
     trigger.current = element || null;
