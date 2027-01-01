@@ -8,7 +8,7 @@ import type {
   MediaItem,
   BookingRecord,
   BookingInput,
-} from "../../../shared/content";
+} from "../../../shared/contentModel";
 import type { StudioState, Auth } from "./studioSlice";
 type StateShape = { studio: StudioState };
 type UploadRequest = {
@@ -92,7 +92,7 @@ export const api = createApi({
       return headers;
     },
   }),
-  tagTypes: ["Draft", "Bookings", "Files", "Settings", "Security"],
+  tagTypes: ["Draft", "Published", "Bookings", "Files", "Settings", "Security"],
   endpoints: (b) => ({
     session: b.query<Auth, void>({ query: () => "admin/session" }),
     login: b.mutation<Auth, { email: string; password: string; code?: string }>(
@@ -105,12 +105,17 @@ export const api = createApi({
       query: () => "admin/draft",
       providesTags: ["Draft"],
     }),
+    published: b.query<SiteDocument, void>({
+      query: () => "admin/published",
+      providesTags: ["Published"],
+    }),
     saveDraft: b.mutation<SiteDocument, SiteDocument>({
       query: (body) => ({ url: "admin/draft", method: "PUT", body }),
       invalidatesTags: ["Draft"],
     }),
     publish: b.mutation<{ ok: true }, void>({
       query: () => ({ url: "admin/publish", method: "POST" }),
+      invalidatesTags: ["Published"],
     }),
     upload: b.mutation<MediaItem, UploadRequest>({
       queryFn: (request, { getState, signal }) =>

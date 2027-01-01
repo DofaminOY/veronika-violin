@@ -1,10 +1,10 @@
-import { defaultCopy, serviceKey } from "../../../../../shared/content";
+import { defaultCopy, serviceKey } from "../../../../../shared/contentModel";
 import { useStudioText } from "../i18n/studioText";
 import styles from "./Bookings.module.css";
 import { useState } from "react";
 import { ChevronDown, Trash2 } from "lucide-react";
 import { api, errorCode } from "../../../store/store";
-import { type BookingRecord } from "../../../../../shared/content";
+import { type BookingRecord } from "../../../../../shared/contentModel";
 import { message } from "../utils/errorMessage";
 import { AdminButton } from "../ui/AdminButton";
 import { PageTitle } from "../ui/PageTitle";

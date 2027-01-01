@@ -12,7 +12,7 @@ import {
   mediaUrl,
   type Language,
   type MediaItem,
-} from "../../../../shared/content";
+} from "../../../../shared/contentModel";
 
 const labels = {
   de: {

@@ -3,7 +3,7 @@ import {
   mediaDevices,
   framingFor,
   type MediaItem,
-} from "../../../../shared/content";
+} from "../../../../shared/contentModel";
 
 export function mediaStyles(item: MediaItem): CSSProperties {
   const vars: Record<string, string> = {};

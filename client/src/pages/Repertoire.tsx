@@ -5,7 +5,7 @@ import {
   findMedia,
   categories,
   type CopyKey,
-} from "../../../shared/content";
+} from "../../../shared/contentModel";
 import { AudioPlayer } from "../components/media/AudioPlayer";
 import { usePublic } from "../hooks/usePublic";
 import { Intro } from "../components/ui/Intro";
@@ -29,6 +29,7 @@ export function Repertoire() {
           <div className="filters">
             <button
               className={filter === "all" ? "active" : ""}
+              aria-pressed={filter === "all"}
               onClick={() => setFilter("all")}
             >
               {t("all")}
@@ -37,6 +38,7 @@ export function Repertoire() {
               <button
                 key={c}
                 className={filter === c ? "active" : ""}
+                aria-pressed={filter === c}
                 onClick={() => setFilter(c)}
               >
                 {t(("category_" + c) as CopyKey)}

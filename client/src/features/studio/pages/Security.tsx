@@ -40,6 +40,8 @@ export function Security() {
         cache: "no-store",
       });
       const result = await response.json();
+      if (response.status === 401 && result?.error === "UNAUTHORIZED")
+        logoutLocal();
       if (!response.ok) throw { data: result };
       return result as T;
     } finally {
@@ -60,7 +62,12 @@ export function Security() {
   if (codes.length)
     return (
       <Panel title={tr("Wiederherstellungscodes – einmalige Anzeige")}>
-        <p> {tr("Speichern Sie diese Codes an einem sicheren Ort, getrennt vom Passwort. Jeder Code funktioniert genau einmal zusammen mit Ihrem Passwort.")} </p>
+        <p>
+          {" "}
+          {tr(
+            "Speichern Sie diese Codes an einem sicheren Ort, getrennt vom Passwort. Jeder Code funktioniert genau einmal zusammen mit Ihrem Passwort.",
+          )}{" "}
+        </p>
         <pre
           className={styles["secret"]}
           style={{ whiteSpace: "pre-wrap", lineHeight: 1.9 }}
@@ -73,7 +80,10 @@ export function Security() {
             if (mustRelogin) logoutLocal();
             else void refetch();
           }}
-        > {tr("Gespeichert –")} {mustRelogin ? tr("erneut anmelden") : tr("schließen")}
+        >
+          {" "}
+          {tr("Gespeichert –")}{" "}
+          {mustRelogin ? tr("erneut anmelden") : tr("schließen")}
         </AdminButton>
       </Panel>
     );
@@ -100,7 +110,9 @@ export function Security() {
         <div className="admin-list-row">
           <span> {tr("Booking-Mail (SMTP/SES)")} </span>
           <span>
-            {settings?.mailConfigured ? tr("Konfiguriert") : tr("Nicht konfiguriert")}
+            {settings?.mailConfigured
+              ? tr("Konfiguriert")
+              : tr("Nicht konfiguriert")}
           </span>
         </div>
         <div className="admin-list-row">
@@ -110,7 +122,12 @@ export function Security() {
       </Panel>
       {!auth.twoFactor && (
         <Panel title={tr("Zwei-Faktor-Authentifizierung")}>
-          <p className="muted"> {tr("Aktivieren Sie TOTP mit einer Authenticator-App. Bewahren Sie den geheimen Schlüssel sicher auf. Nach Aktivierung ist ein erneuter Login erforderlich.")} </p>
+          <p className="muted">
+            {" "}
+            {tr(
+              "Aktivieren Sie TOTP mit einer Authenticator-App. Bewahren Sie den geheimen Schlüssel sicher auf. Nach Aktivierung ist ein erneuter Login erforderlich.",
+            )}{" "}
+          </p>
           {!qr ? (
             <form
               className="studio-form"
@@ -129,7 +146,10 @@ export function Security() {
                 }
               }}
             >
-              <label> {tr("Aktuelles Passwort")} <input
+              <label>
+                {" "}
+                {tr("Aktuelles Passwort")}{" "}
+                <input
                   type="password"
                   name="password"
                   required
@@ -137,7 +157,8 @@ export function Security() {
                 />
               </label>
               <AdminButton type="submit" disabled={busy}>
-                <ShieldCheck size={18} /> {tr("QR-Code erstellen")} </AdminButton>
+                <ShieldCheck size={18} /> {tr("QR-Code erstellen")}{" "}
+              </AdminButton>
             </form>
           ) : (
             <form
@@ -160,20 +181,32 @@ export function Security() {
             >
               <img className={styles["qr"]} src={qr.qr} alt="TOTP QR Code" />
               <p className={styles["secret"]}>{qr.secret}</p>
-              <label> {tr("6-stelliger Code")} <input
+              <label>
+                {" "}
+                {tr("6-stelliger Code")}{" "}
+                <input
                   name="code"
                   inputMode="numeric"
                   pattern="[0-9]{6}"
                   required
                 />
               </label>
-              <AdminButton type="submit" disabled={busy}> {tr("2FA aktivieren")} </AdminButton>
+              <AdminButton type="submit" disabled={busy}>
+                {" "}
+                {tr("2FA aktivieren")}{" "}
+              </AdminButton>
             </form>
           )}
         </Panel>
       )}
       <Panel title={tr("Sitzungen & Sicherheitsprotokoll")}>
-        <p> {tr("Aktive Sitzungen:")} {security?.activeSessions ?? "—"} {tr(". Automatische Abmeldung nach 30 Minuten ohne Aktivität oder spätestens nach 12 Stunden.")} </p>
+        <p>
+          {" "}
+          {tr("Aktive Sitzungen:")} {security?.activeSessions ?? "—"}{" "}
+          {tr(
+            ". Automatische Abmeldung nach 30 Minuten ohne Aktivität oder spätestens nach 12 Stunden.",
+          )}{" "}
+        </p>
         <AdminButton
           onClick={async () => {
             try {
@@ -184,18 +217,29 @@ export function Security() {
               handle(e);
             }
           }}
-        > {tr("Andere Sitzungen beenden")} </AdminButton>
+        >
+          {" "}
+          {tr("Andere Sitzungen beenden")}{" "}
+        </AdminButton>
         <p> {tr("Letzte Sicherheitsereignisse (90 Tage):")} </p>
         {security?.events.map((event) => (
           <div className="admin-list-row" key={event.id}>
             <span>{tr(event.type)}</span>
-            <span>{new Date(event.createdAt).toLocaleString(adminLanguage)}</span>
+            <span>
+              {new Date(event.createdAt).toLocaleString(adminLanguage)}
+            </span>
           </div>
         ))}
       </Panel>
       {auth.twoFactor && (
         <Panel title={tr("Wiederherstellungscodes")}>
-          <p> {tr("Verbleibende Codes:")} {security?.recoveryRemaining ?? "—"} {tr(". Neue Codes machen alle alten Codes ungültig. Verwenden Sie einen frischen Authenticator-Code.")} </p>
+          <p>
+            {" "}
+            {tr("Verbleibende Codes:")} {security?.recoveryRemaining ?? "—"}{" "}
+            {tr(
+              ". Neue Codes machen alle alten Codes ungültig. Verwenden Sie einen frischen Authenticator-Code.",
+            )}{" "}
+          </p>
           <form
             className="studio-form"
             onSubmit={async (e) => {
@@ -215,14 +259,20 @@ export function Security() {
               }
             }}
           >
-            <label> {tr("Aktuelles Passwort")} <input
+            <label>
+              {" "}
+              {tr("Aktuelles Passwort")}{" "}
+              <input
                 type="password"
                 name="password"
                 autoComplete="current-password"
                 required
               />
             </label>
-            <label> {tr("Authenticator-Code")} <input
+            <label>
+              {" "}
+              {tr("Authenticator-Code")}{" "}
+              <input
                 name="code"
                 inputMode="numeric"
                 pattern="[0-9]{6}"
@@ -230,7 +280,10 @@ export function Security() {
                 required
               />
             </label>
-            <AdminButton type="submit" disabled={busy}> {tr("Neue Codes erstellen")} </AdminButton>
+            <AdminButton type="submit" disabled={busy}>
+              {" "}
+              {tr("Neue Codes erstellen")}{" "}
+            </AdminButton>
           </form>
         </Panel>
       )}
@@ -253,14 +306,20 @@ export function Security() {
             }
           }}
         >
-          <label> {tr("Aktuelles Passwort")} <input
+          <label>
+            {" "}
+            {tr("Aktuelles Passwort")}{" "}
+            <input
               type="password"
               name="current"
               required
               autoComplete="current-password"
             />
           </label>
-          <label> {tr("Neues Passwort (min. 14 Zeichen)")} <input
+          <label>
+            {" "}
+            {tr("Neues Passwort (min. 14 Zeichen)")}{" "}
+            <input
               type="password"
               name="next"
               minLength={14}
@@ -269,7 +328,10 @@ export function Security() {
             />
           </label>
           {auth.twoFactor && (
-            <label> {tr("Authenticator-Code")} <input
+            <label>
+              {" "}
+              {tr("Authenticator-Code")}{" "}
+              <input
                 name="code"
                 pattern="[0-9]{6}"
                 inputMode="numeric"
@@ -277,7 +339,10 @@ export function Security() {
               />
             </label>
           )}
-          <AdminButton type="submit" disabled={busy}> {tr("Passwort ändern")} </AdminButton>
+          <AdminButton type="submit" disabled={busy}>
+            {" "}
+            {tr("Passwort ändern")}{" "}
+          </AdminButton>
         </form>
       </Panel>
     </>

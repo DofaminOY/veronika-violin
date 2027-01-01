@@ -21,8 +21,8 @@
 }
 :root {
   color-scheme: dark;
-  --text-caption: 0.8125rem;
-  --text-small: 0.9375rem;
+  --text-caption: 0.875rem;
+  --text-small: 1rem;
   --text-body: 1.0625rem;
   --bg: #111013;
   --surface: #1c1a20;
@@ -32,7 +32,7 @@
   --gold: #c7a66a;
   --gold-light: #e4c990;
   --violet: #7b68db;
-  --muted: #a9a2a3;
+  --muted: #b9b1b3;
   --line: #39343a;
   --serif: Cormorant, Georgia, serif;
   --sans: Inter, Arial, sans-serif;

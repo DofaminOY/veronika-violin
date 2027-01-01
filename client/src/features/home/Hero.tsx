@@ -1,7 +1,7 @@
 import styles from "./Hero.module.css";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Play } from "lucide-react";
-import { findMedia } from "../../../../shared/content";
+import { findMedia } from "../../../../shared/contentModel";
 import { PhotoMedia } from "../../components/media/PhotoMedia";
 import { usePublic } from "../../hooks/usePublic";
 export function Hero() {

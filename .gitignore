@@ -19,3 +19,11 @@ security.key
 
 # Local-only UX tests and screenshots
 /.local-tests/
+
+# Local update artifacts and test output (test sources remain tracked)
+/veronika-*.patch
+/VERONIKA_VIOLIN_*.patch
+*.rar
+*.7z
+/test-results/
+/playwright-report/

@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.woff -text
+*.woff2 -text
+*.png -text
+*.jpg -text
+*.jpeg -text
+*.webp -text
+*.avif -text
+*.mp4 -text
+*.pdf -text
+*.ps1 text eol=crlf

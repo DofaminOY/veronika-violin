@@ -1,7 +1,7 @@
 import styles from "./AboutSection.module.css";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
-import { findMedia } from "../../../../shared/content";
+import { findMedia } from "../../../../shared/contentModel";
 import { PhotoMedia } from "../../components/media/PhotoMedia";
 import { usePublic } from "../../hooks/usePublic";
 import { SectionHead } from "../../components/ui/SectionHead";

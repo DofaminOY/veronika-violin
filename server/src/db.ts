@@ -5,6 +5,7 @@ import {
   documentSchema,
   type SiteDocument,
 } from "../../shared/content.js";
+import { publicDocument } from "../../shared/publicDocument.js";
 import { hashPassword } from "../../shared/auth.js";
 export const db = new PrismaClient();
 export async function initialize() {
@@ -36,22 +37,49 @@ export async function initialize() {
   await (await import("./security.js")).initializeSecurity();
   await db.session.deleteMany({ where: { expiresAt: { lt: new Date() } } });
 }
+const docs = new Map<string, { raw: string; document: SiteDocument }>();
+let publicCache:
+  | { source: SiteDocument; document: SiteDocument; ids: Set<string> }
+  | undefined;
 export async function getDoc(
   key: "published" | "draft",
 ): Promise<SiteDocument> {
   const found = await db.document.findUniqueOrThrow({ where: { key } });
-  return documentSchema.parse(JSON.parse(found.data));
+  const cached = docs.get(key);
+  if (cached?.raw === found.data) return cached.document;
+  const document = documentSchema.parse(JSON.parse(found.data));
+  docs.set(key, { raw: found.data, document });
+  return document;
+}
+/** Returns the same projection to the API, SSR and media authorization. */
+async function getPublicSnapshot() {
+  const source = await getDoc("published");
+  if (publicCache?.source !== source) {
+    const document = publicDocument(source);
+    publicCache = {
+      source,
+      document,
+      ids: new Set(document.media.map((m) => m.id)),
+    };
+  }
+  return publicCache;
+}
+export async function getPublicDoc() {
+  return (await getPublicSnapshot()).document;
+}
+export async function isPublicMedia(id: string) {
+  return (await getPublicSnapshot()).ids.has(id);
 }
 export async function validateMedia(doc: SiteDocument) {
-  const n = await db.mediaFile.count({
-    where: { id: { in: doc.media.map((m) => m.id) } },
-  });
-  if (n !== doc.media.length) throw Error("MEDIA_NOT_FOUND");
+  const expected = new Map(doc.media.map((m) => [m.id, m.kind]));
+  if (expected.size !== doc.media.length) throw Error("MEDIA_NOT_FOUND");
+  if (!expected.size) return;
   const files = await db.mediaFile.findMany({
-    where: { id: { in: doc.media.map((m) => m.id) } },
+    where: { id: { in: [...expected.keys()] } },
     select: { id: true, kind: true },
   });
-  if (files.some((f) => doc.media.find((m) => m.id === f.id)?.kind !== f.kind))
+  if (files.length !== expected.size) throw Error("MEDIA_NOT_FOUND");
+  if (files.some((f) => expected.get(f.id) !== f.kind))
     throw Error("INVALID_MEDIA_KIND");
 }
 export async function setDoc(key: "draft" | "published", data: SiteDocument) {

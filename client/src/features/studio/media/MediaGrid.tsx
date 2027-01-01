@@ -7,7 +7,7 @@ import {
   local,
   type Language,
   type MediaItem,
-} from "../../../../../shared/content";
+} from "../../../../../shared/contentModel";
 
 interface Props {
   visible: MediaItem[];

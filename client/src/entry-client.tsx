@@ -4,7 +4,7 @@ import { Provider } from "react-redux";
 import { BrowserRouter } from "react-router-dom";
 import { App } from "./App";
 import { makeStore, type InitialState } from "./store/store";
-import { initialDocument, documentSchema } from "../../shared/content";
+import { initialDocument } from "../../shared/contentModel";
 
 async function start() {
   const raw = document.getElementById("initial-state")?.textContent;
@@ -26,7 +26,9 @@ async function start() {
       }
       if (!response.ok) throw new Error("Backend HTTP " + response.status);
       initial = {
-        document: documentSchema.parse(await response.json()),
+        document: (
+          await import("../../shared/contentSchema")
+        ).documentSchema.parse(await response.json()),
         preview,
       };
     } catch (error) {

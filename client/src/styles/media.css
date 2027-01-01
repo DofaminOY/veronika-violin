@@ -58,7 +58,7 @@
   aspect-ratio: 4/3;
   min-height: 0;
 }
-@media (min-width: 701px) and (max-width: 1023px) {
+@media (max-width: 1023px) {
   .gallery-grid:not(.video-grid) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -79,16 +79,11 @@
     aspect-ratio: 1/1;
   }
 }
-@media (max-width: 355px) {
+@media (max-width: 375px) {
   .gallery-grid:not(.video-grid) {
     grid-template-columns: 1fr;
   }
   .gallery-grid:not(.video-grid) > *:last-child:nth-child(odd) {
     width: 100%;
-  }
-}
-@media (max-width: 700px) {
-  .home-gallery > .media-placeholder:last-child:nth-child(odd) {
-    display: flex;
   }
 }

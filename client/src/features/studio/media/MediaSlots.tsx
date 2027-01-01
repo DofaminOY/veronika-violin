@@ -1,4 +1,4 @@
-import { defaultCopy } from "../../../../../shared/content";
+import { defaultCopy } from "../../../../../shared/contentModel";
 import { useStudioText } from "../i18n/studioText";
 import {
   local,
@@ -7,7 +7,7 @@ import {
   serviceKey,
   type SiteDocument,
   type Language,
-} from "../../../../../shared/content";
+} from "../../../../../shared/contentModel";
 import type { Update } from "../hooks/useDraft";
 import { Panel } from "../ui/Panel";
 export function MediaSlots({

@@ -14,7 +14,7 @@ import {
   type MediaItem,
   type SiteDocument,
   type Language,
-} from "../../../../shared/content";
+} from "../../../../shared/contentModel";
 import { Media } from "./Media";
 const Viewer = lazy(() => import("./PhotoViewer"));
 type Selection = {

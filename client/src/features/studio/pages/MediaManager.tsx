@@ -3,7 +3,7 @@ import styles from "../media/MediaManager.module.css";
 import { MediaDetails } from "../media/MediaDetails";
 import { MediaGrid } from "../media/MediaGrid";
 import { MediaSlots } from "../media/MediaSlots";
-import { useEffect, useState, useRef } from "react";
+import { useState, useRef } from "react";
 import { useStore } from "react-redux";
 import { setMediaUploading } from "../../../store/studioSlice";
 import { Upload, Search, X } from "lucide-react";
@@ -23,10 +23,9 @@ import {
   defaultCopy,
   serviceKey,
   type CopyKey,
-  type SiteDocument,
   type Language,
   type MediaItem,
-} from "../../../../../shared/content";
+} from "../../../../../shared/contentModel";
 import {
   MAX_MEDIA,
   MAX_UPLOAD_BATCH,
@@ -78,17 +77,13 @@ export function MediaManager() {
   const [upload] = api.useUploadMutation();
   const [removeFile] = api.useRemoveFileMutation();
   const { data: files = [] } = api.useFilesQuery();
-  const [published, setPublished] = useState<string[]>([]);
-  const auth = useAppSelector((s) => s.studio.auth);
+  const {
+    data: publishedDoc,
+    isSuccess: publishedReady,
+    isFetching: publishedFetching,
+  } = api.usePublishedQuery();
+  const published = new Set(publishedDoc?.media.map((m) => m.id) ?? []);
   const input = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    fetch("/api/admin/published", { credentials: "same-origin" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: SiteDocument | null) =>
-        setPublished(d?.media.map((m) => m.id) || []),
-      )
-      .catch(() => {});
-  }, [auth?.email, files.length]);
   const fileMap = new Map(files.map((file) => [file.id, file]));
   const albums = [
     ...new Set(
@@ -257,9 +252,11 @@ export function MediaManager() {
       const m = d.media.find((i) => i.id === selected);
       if (m) fn(m);
     });
-  const orphan = files.filter(
-    (f) => !draft.media.some((m) => m.id === f.id) && !published.includes(f.id),
-  );
+  const draftIds = new Set(draft.media.map((m) => m.id));
+  const orphan =
+    !publishedReady || publishedFetching
+      ? []
+      : files.filter((f) => !draftIds.has(f.id) && !published.has(f.id));
   return (
     <>
       <PageTitle

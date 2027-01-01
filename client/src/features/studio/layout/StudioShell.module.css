@@ -76,7 +76,7 @@
 }
 .studio-account {
   color: var(--muted);
-  font-size: var(--text-caption);
+  font-size: var(--text-small);
   overflow-wrap: anywhere;
 }
 .studio-content {
@@ -118,9 +118,7 @@
     background: #211d25;
     box-shadow: 12px 0 40px #0005;
   }
-  .studio-shell aside:global(.open),
-  .studio-shell aside:global(.visible),
-  .studio-shell aside:global(.mobile-open) {
+  .studio-shell aside:global(.open) {
     transform: none;
     visibility: visible;
   }
@@ -148,19 +146,32 @@
     font-size: var(--text-small);
     min-height: 44px;
     overflow-wrap: anywhere;
+    max-width: 100%;
   }
   .studio-content {
     padding: 23px 14px 55px;
   }
 }
 .draft-label {
-  font-size: var(--text-caption);
+  font-size: var(--text-small);
   color: var(--muted);
 }
 .draft-label.unsaved {
   color: var(--gold-light);
 }
-.studio-sidebar nav a:global(.active) {
-  background: #c7a66a16;
-  color: var(--gold-light);
+
+@media (max-width: 440px) {
+  .studio-top-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex: 1;
+  }
+  .draft-label {
+    grid-column: 1/-1;
+    text-align: right;
+  }
+  .studio-top-actions :global(.admin-button) {
+    padding: 8px 6px;
+    gap: 5px;
+  }
 }

@@ -6,7 +6,7 @@ import {
   languages,
   languageNames,
   findMedia,
-} from "../../../../../shared/content";
+} from "../../../../../shared/contentModel";
 import { Media } from "../../../components/media/Media";
 import { useDraft } from "../hooks/useDraft";
 import { AdminButton } from "../ui/AdminButton";
@@ -20,7 +20,7 @@ export function Preview({
   save: () => Promise<boolean>;
   publish: () => Promise<void>;
 }) {
-  const { tr, language: adminLanguage } = useStudioText();
+  const { tr } = useStudioText();
   const { draft } = useDraft(),
     dirty = useAppSelector((s) => s.studio.dirty);
   return (

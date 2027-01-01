@@ -5,7 +5,7 @@ import {
   local,
   type Language,
   type MediaItem,
-} from "../../../../shared/content";
+} from "../../../../shared/contentModel";
 
 export function AudioPlayer({
   item,
@@ -35,12 +35,21 @@ export function AudioPlayer({
         a.connect(ctx.destination);
       }
       await audioCtx.current.resume();
+      const data = new Uint8Array(analyser.current!.frequencyBinCount);
+      const elements = Array.from(
+        bars.current?.children ?? [],
+      ) as HTMLElement[];
       const render = () => {
         const a = analyser.current;
-        if (!a || !bars.current) return;
-        const data = new Uint8Array(a.frequencyBinCount);
+        if (
+          !a ||
+          !bars.current ||
+          ref.current?.paused ||
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        )
+          return;
         a.getByteFrequencyData(data);
-        Array.from(bars.current.children).forEach(
+        elements.forEach(
           (el, i) =>
             ((el as HTMLElement).style.transform =
               "scaleY(" +

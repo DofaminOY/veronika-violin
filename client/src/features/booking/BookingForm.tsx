@@ -9,18 +9,17 @@ import {
   today,
   type Service,
   type BookingInput,
-} from "../../../../shared/content";
+} from "../../../../shared/contentModel";
 import { usePublic } from "../../hooks/usePublic";
 
 export function BookingForm() {
-  const { t, doc, lang, href } = usePublic();
+  const { t, lang, href } = usePublic();
   const location = useLocation();
   const type = new URLSearchParams(location.search).get("type") || "";
   const [send, { isLoading }] = api.useBookingMutation();
   const [notice, setNotice] = useState("");
   const [success, setSuccess] = useState(false);
   const preview = useAppSelector((s) => s.site.preview);
-  const [date, setDate] = useState("");
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setNotice("");
@@ -107,13 +106,8 @@ export function BookingForm() {
             name="date"
             type="date"
             min={today()}
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
             required
           />
-          {doc.blockedDates.includes(date) && (
-            <small className="field-error">{t("dateUnavailable")}</small>
-          )}
         </label>
         <label>
           {t("locationLabel")} *
@@ -149,7 +143,7 @@ export function BookingForm() {
       <button
         type="submit"
         className="button gold"
-        disabled={isLoading || doc.blockedDates.includes(date)}
+        disabled={isLoading}
       >
         {isLoading ? t("sending") : t("send")} <ArrowUpRight size={17} />
       </button>

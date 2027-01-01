@@ -1,5 +1,5 @@
 import styles from "./Questions.module.css";
-import { type CopyKey } from "../../../../shared/content";
+import { type CopyKey } from "../../../../shared/contentModel";
 import { usePublic } from "../../hooks/usePublic";
 
 export function Questions() {

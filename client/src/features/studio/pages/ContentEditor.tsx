@@ -6,7 +6,7 @@ import {
   copyKeys,
   defaultCopy,
   type Language,
-} from "../../../../../shared/content";
+} from "../../../../../shared/contentModel";
 import { useDraft } from "../hooks/useDraft";
 import { PageTitle } from "../ui/PageTitle";
 import { Panel } from "../ui/Panel";

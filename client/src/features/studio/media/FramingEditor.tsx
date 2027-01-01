@@ -11,7 +11,7 @@ import {
   type MediaFraming,
   type MediaItem,
   type Language,
-} from "../../../../../shared/content";
+} from "../../../../../shared/contentModel";
 const devices = {
   desktop: { label: "Desktop", icon: Monitor, detail: "≥ 1024 px" },
   tablet: { label: "Tablet", icon: Tablet, detail: "701–1023 px" },
@@ -26,7 +26,7 @@ export function FramingEditor({
   lang: Language;
   onChange: (device: MediaDevice, value?: MediaFraming) => void;
 }) {
-  const { tr, language: adminLanguage } = useStudioText();
+  const { tr } = useStudioText();
   const [device, setDevice] = useState<MediaDevice>("mobile");
   const [shape, setShape] = useState<"hero" | "gallery" | "portrait">("hero");
   const f = framingFor(item, device);

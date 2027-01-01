@@ -3,7 +3,7 @@ import styles from "./Calendar.module.css";
 import { useState } from "react";
 import { X } from "lucide-react";
 import { api } from "../../../store/store";
-import { today } from "../../../../../shared/content";
+import { today } from "../../../../../shared/contentModel";
 import { useDraft } from "../hooks/useDraft";
 import { AdminButton } from "../ui/AdminButton";
 import { PageTitle } from "../ui/PageTitle";

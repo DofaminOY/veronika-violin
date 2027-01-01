@@ -1,5 +1,5 @@
 import styles from "./MediaManager.module.css";
-import { defaultCopy } from "../../../../../shared/content";
+import { defaultCopy } from "../../../../../shared/contentModel";
 import { useStudioText } from "../i18n/studioText";
 import { FramingEditor } from "./FramingEditor";
 import { Media } from "../../../components/media/Media";
@@ -12,7 +12,7 @@ import {
   type Language,
   type MediaItem,
   type CopyKey,
-} from "../../../../../shared/content";
+} from "../../../../../shared/contentModel";
 import { Panel } from "../ui/Panel";
 import { LanguageTabs } from "../ui/LanguageTabs";
 import { AdminButton } from "../ui/AdminButton";

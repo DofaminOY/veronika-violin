@@ -1,4 +1,4 @@
-import type { CopyKey } from "../../../../../shared/content";
+import type { CopyKey } from "../../../../../shared/contentModel";
 import type { AdminLanguage } from "./types";
 const labels: Record<CopyKey, Record<AdminLanguage, string>> = {
   "brand": {

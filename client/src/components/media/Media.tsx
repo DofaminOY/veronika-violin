@@ -7,7 +7,7 @@ import {
   type SiteDocument,
   type Language,
   type MediaItem,
-} from "../../../../shared/content";
+} from "../../../../shared/contentModel";
 import { Placeholder } from "./Placeholder";
 import { AudioPlayer } from "./AudioPlayer";
 import { mediaStyles } from "./mediaStyles";
@@ -60,7 +60,7 @@ export function Media({
         autoPlay={hero && !reduced}
         loop={hero && !reduced}
         playsInline
-        preload="metadata"
+        preload={hero ? "metadata" : "none"}
         aria-label={local(item.title, lang)}
       />
     );

@@ -1,8 +1,6 @@
-import { slotNames, type MediaItem, type SiteDocument } from "./content.js";
+import { slotNames, type MediaItem, type SiteDocument } from "./contentModel.js";
 
-export const MAX_MEDIA = 400;
-export const MAX_UPLOAD_BATCH = 100;
-export const UPLOAD_WINDOW_LIMIT = 120;
+export { MAX_MEDIA, MAX_UPLOAD_BATCH, UPLOAD_WINDOW_LIMIT } from "./limits.js";
 
 export function galleryMedia(
   items: readonly MediaItem[],

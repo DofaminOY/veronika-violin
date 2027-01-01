@@ -1,3 +1,4 @@
+import { languages } from "../../shared/contentModel";
 import { Navigate, Routes, Route } from "react-router-dom";
 import { PublicLayout } from "./components/layout/PublicLayout";
 import { Home } from "./pages/Home";
@@ -33,7 +34,7 @@ export function App() {
           </Suspense>
         }
       />
-      {["de", "en", "ru"].map((l) => (
+      {languages.map((l) => (
         <Route key={l} path={l} element={<PublicLayout />}>
           <Route index element={<Home />} />
           <Route path="about" element={<About />} />

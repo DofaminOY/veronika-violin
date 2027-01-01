@@ -1,4 +1,4 @@
-import { defaultCopy, serviceKey } from "../../../../../shared/content";
+import { defaultCopy, serviceKey } from "../../../../../shared/contentModel";
 import { useStudioText } from "../i18n/studioText";
 import styles from "./Dashboard.module.css";
 import { Link } from "react-router-dom";

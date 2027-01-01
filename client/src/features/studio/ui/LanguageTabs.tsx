@@ -3,7 +3,7 @@ import {
   languages,
   languageNames,
   type Language,
-} from "../../../../../shared/content";
+} from "../../../../../shared/contentModel";
 
 export function LanguageTabs({
   lang,

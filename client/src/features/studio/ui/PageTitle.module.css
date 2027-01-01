@@ -7,7 +7,7 @@
   margin-bottom: 25px;
 }
 .studio-title h1 {
-  font-size: 48px;
+  font-size: 3rem;
 }
 .studio-title p {
   font-size: var(--text-small);
@@ -15,6 +15,6 @@
 }
 @media (max-width: 700px) {
   .studio-title h1 {
-    font-size: 39px;
+    font-size: 2.4rem;
   }
 }

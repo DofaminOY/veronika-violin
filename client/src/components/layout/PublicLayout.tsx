@@ -1,4 +1,5 @@
 import styles from "./PublicLayout.module.css";
+import { pageTitle } from "../../../../shared/routes";
 import { useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { useAppSelector } from "../../store/store";
@@ -8,14 +9,14 @@ import { PageHeader } from "./PageHeader";
 import { Footer } from "./Footer";
 
 export function PublicLayout() {
-  const { lang, t, doc } = usePublic();
+  const { lang, doc } = usePublic();
   const location = useLocation();
   const preview = useAppSelector((s) => s.site.preview);
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = t("seoTitle");
+    document.title = pageTitle(doc, location.pathname);
     window.scrollTo({ top: 0, behavior: "instant" });
-  }, [location.pathname, lang, t("seoTitle")]);
+  }, [location.pathname, lang, doc]);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const els = document.querySelectorAll(".reveal");
@@ -39,7 +40,13 @@ export function PublicLayout() {
     <>
       {preview && <div className="preview-banner">STUDIO · DRAFT PREVIEW</div>}
       <a className={styles["skip"]} href="#main">
-        {t("navHome")}
+        {
+          {
+            de: "Zum Inhalt",
+            en: "Skip to content",
+            ru: "Перейти к содержанию",
+          }[lang]
+        }
       </a>
       <PageHeader />
       <PhotoViewerProvider key={location.pathname} doc={doc} lang={lang}>

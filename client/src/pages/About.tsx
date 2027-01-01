@@ -1,4 +1,4 @@
-import { findMedia } from "../../../shared/content";
+import { findMedia } from "../../../shared/contentModel";
 import { PhotoMedia } from "../components/media/PhotoMedia";
 import { usePublic } from "../hooks/usePublic";
 import { Intro } from "../components/ui/Intro";

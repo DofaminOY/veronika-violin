@@ -1,4 +1,4 @@
-import { defaultCopy } from "../../../../../shared/content";
+import { defaultCopy } from "../../../../../shared/contentModel";
 import { useStudioText } from "../i18n/studioText";
 import { useState } from "react";
 import { Trash2, Plus } from "lucide-react";
@@ -8,7 +8,7 @@ import {
   categories,
   type Language,
   type CopyKey,
-} from "../../../../../shared/content";
+} from "../../../../../shared/contentModel";
 import { newId } from "../utils/newId";
 import { useDraft } from "../hooks/useDraft";
 import { AdminButton } from "../ui/AdminButton";

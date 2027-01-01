@@ -1,7 +1,7 @@
 .hero-inner {
   min-height: calc(min(850px, 100svh) - 138px);
   display: grid;
-  grid-template-columns: 1fr 1.03fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.03fr);
   align-items: center;
   gap: 36px;
   padding: 55px 0 43px;
@@ -12,7 +12,7 @@
   padding: 30px 0;
 }
 .hero-copy h1 {
-  font-size: clamp(56px, 6.6vw, 99px);
+  font-size: clamp(3.5rem, 6.6vw, 6.2rem);
   line-height: 0.98;
   margin: 21px 0 26px;
   max-width: 650px;
@@ -63,7 +63,7 @@
 
 @media (max-width: 1180px) {
   .hero-copy h1 {
-    font-size: clamp(54px, 6.5vw, 88px);
+    font-size: clamp(3.25rem, 6.5vw, 5.5rem);
   }
 }
 @media (max-width: 1000px) {
@@ -85,7 +85,7 @@
   }
   .hero-copy h1 {
     margin: 15px auto 18px;
-    font-size: clamp(48px, 12vw, 75px);
+    font-size: clamp(3rem, 12vw, 4.7rem);
     max-width: 560px;
   }
   .hero-copy p {

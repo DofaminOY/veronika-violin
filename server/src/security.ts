@@ -90,6 +90,14 @@ export async function initializeSecurity() {
 const digest = (value: string) =>
   createHmac("sha256", encryptionKey()).update(value).digest("hex");
 export async function pruneSecurity() {
+  await db.session.deleteMany({
+    where: {
+      OR: [
+        { expiresAt: { lte: new Date() } },
+        { lastSeenAt: { lt: new Date(Date.now() - 30 * 60_000) } },
+      ],
+    },
+  });
   await db.authAttempt.deleteMany({
     where: { expiresAt: { lte: new Date() } },
   });

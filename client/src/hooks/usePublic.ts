@@ -1,6 +1,6 @@
 import { useLocation } from "react-router-dom";
 import { useAppSelector, selectDocument } from "../store/store";
-import { text, type CopyKey } from "../../../shared/content";
+import { text, type CopyKey } from "../../../shared/contentModel";
 import { getLanguage, localizedPath } from "../../../shared/routes";
 
 export const usePublic = () => {

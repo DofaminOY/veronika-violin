@@ -47,18 +47,20 @@ export function StudioShell() {
     [mobile, setMobile] = useState(false);
   const locat = useLocation();
   useEffect(() => {
+    if (!mobile) return;
+    const close = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobile(false);
+    };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [mobile]);
+  useEffect(() => {
     setMobile(false);
     window.scrollTo(0, 0);
   }, [locat.pathname]);
   useEffect(() => {
     if (data && !draft) dispatch(loadDraft(data));
   }, [data, draft, dispatch]);
-  useEffect(() => {
-    if (error && "status" in error && error.status === 401) {
-      dispatch(setAuth(null));
-      dispatch(api.util.resetApiState());
-    }
-  }, [error, dispatch]);
   useEffect(() => {
     if (!dirty && !uploading) return;
     const fn = (e: BeforeUnloadEvent) => {
@@ -111,14 +113,17 @@ export function StudioShell() {
     if (dirty && !confirm(tr("Ungespeicherte Änderungen verwerfen?"))) return;
     try {
       await logout().unwrap();
-    } finally {
       dispatch(setAuth(null));
       dispatch(api.util.resetApiState());
+    } catch (e) {
+      setErr(true);
+      setNotice(message(errorCode(e)));
     }
   };
   return (
     <div className={styles["studio-shell"]} lang={adminLanguage}>
       <aside
+        id="studio-sidebar"
         className={styles["studio-sidebar"] + " " + (mobile ? "open" : "")}
       >
         <Link className="wordmark" to="/admin">
@@ -163,6 +168,7 @@ export function StudioShell() {
             onClick={() => setMobile(!mobile)}
             aria-label={tr("Studio menu")}
             aria-expanded={mobile}
+            aria-controls="studio-sidebar"
           >
             {mobile ? <X /> : <Menu />}
           </button>

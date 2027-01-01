@@ -16,3 +16,10 @@ docs/preview*
 *.tar.gz
 
 **/security.key
+
+.local-tests
+test-results
+playwright-report
+*.patch
+*.rar
+*.7z

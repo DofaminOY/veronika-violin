@@ -11,12 +11,14 @@ import {
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { fileTypeFromFile } from "file-type";
 import sharp from "sharp";
-import { db, getDoc } from "./db.js";
+import { db, getDoc, isPublicMedia } from "./db.js";
+import { withMutationLock } from "./mutationLock.js";
 import { dataDir } from "./config.js";
 import type { Response } from "express";
 import { mediaDigest, contentKey, withDigestLock } from "./mediaDigest.js";
 import { loc, type MediaItem } from "../../shared/content.js";
 sharp.concurrency(1);
+sharp.cache({ memory: 32, files: 0, items: 64 });
 const bucket = process.env.S3_BUCKET || "";
 const s3 = bucket
   ? new S3Client({ region: process.env.AWS_REGION || "eu-north-1" })
@@ -144,21 +146,27 @@ export async function uploadMedia(
     if (optimized) await fs.unlink(optimized).catch(() => {});
   }
 }
-export async function serveMedia(id: string, admin: boolean, res: Response) {
+export async function serveMedia(
+  id: string,
+  isAdmin: () => Promise<boolean>,
+  res: Response,
+) {
   const f = await db.mediaFile.findUnique({ where: { id } });
   if (!f) {
     res.sendStatus(404);
     return;
   }
-  const published = (await getDoc("published")).media.some((m) => m.id === id);
-  if (!published && !admin) {
+  const published = await isPublicMedia(id);
+  if (!published && !(await isAdmin())) {
     res.sendStatus(404);
     return;
   }
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader(
     "Cache-Control",
-    published ? "public, max-age=300" : "private, no-store",
+    published && f.storage === "local"
+      ? "public, max-age=60"
+      : "private, no-store",
   );
   if (f.storage === "s3" && s3) {
     const url = await getSignedUrl(
@@ -181,28 +189,33 @@ export async function serveMedia(id: string, admin: boolean, res: Response) {
   res.sendFile(f.urlKey, {
     root: path.join(dataDir, "uploads"),
     dotfiles: "deny",
+    cacheControl: false,
   });
 }
 export async function deleteOrphan(id: string) {
-  const [draft, published] = await Promise.all([
-    getDoc("draft"),
-    getDoc("published"),
-  ]);
-  if (
-    draft.media.some((m) => m.id === id) ||
-    published.media.some((m) => m.id === id)
-  )
-    throw Error("MEDIA_IN_USE");
-  const f = await db.mediaFile.findUnique({ where: { id } });
-  if (!f) return;
-  if (f.storage === "s3") {
-    if (!s3) throw Error("S3_NOT_CONFIGURED");
-    await s3.send(
-      new DeleteObjectCommand({ Bucket: bucket, Key: prefix + f.urlKey }),
-    );
-  } else
-    await fs.unlink(path.join(dataDir, "uploads", f.urlKey)).catch((e) => {
-      if (e.code !== "ENOENT") throw e;
+  return withMutationLock(async () => {
+    const [draft, published] = await Promise.all([
+      getDoc("draft"),
+      getDoc("published"),
+    ]);
+    if (
+      draft.media.some((m) => m.id === id) ||
+      published.media.some((m) => m.id === id)
+    )
+      throw Error("MEDIA_IN_USE");
+    const f = await db.mediaFile.findUnique({ where: { id } });
+    if (!f) return;
+    await withDigestLock(f.urlKey, async () => {
+      if (f.storage === "s3") {
+        if (!s3) throw Error("S3_NOT_CONFIGURED");
+        await s3.send(
+          new DeleteObjectCommand({ Bucket: bucket, Key: prefix + f.urlKey }),
+        );
+      } else
+        await fs.unlink(path.join(dataDir, "uploads", f.urlKey)).catch((e) => {
+          if (e.code !== "ENOENT") throw e;
+        });
+      await db.mediaFile.deleteMany({ where: { id } });
     });
-  await db.mediaFile.delete({ where: { id } });
+  });
 }

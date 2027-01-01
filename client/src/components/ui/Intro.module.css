@@ -4,12 +4,12 @@
 }
 .page-intro h1 {
   margin: 12px 0 22px;
-  font-size: clamp(52px, 7vw, 90px);
+  font-size: clamp(2.5rem, 6vw, 5.625rem);
 }
 .page-intro p {
   max-width: 700px;
   margin: 0 auto;
-  font-size: 17px;
+  font-size: var(--text-body);
 }
 .intro-rule {
   display: block;
@@ -23,9 +23,9 @@
     padding: 60px 0 26px;
   }
   .page-intro h1 {
-    font-size: 55px;
+    font-size: clamp(2.3rem, 8vw + 0.4rem, 3.75rem);
   }
   .page-intro p {
-    font-size: var(--text-small);
+    font-size: var(--text-body);
   }
 }

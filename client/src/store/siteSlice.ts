@@ -1,5 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
-import type { SiteDocument } from "../../../shared/content";
+import type { SiteDocument } from "../../../shared/contentModel";
 export interface InitialState {
   document: SiteDocument;
   preview: boolean;

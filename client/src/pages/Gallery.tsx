@@ -7,7 +7,7 @@ import {
   categories,
   serviceKey,
   type CopyKey,
-} from "../../../shared/content";
+} from "../../../shared/contentModel";
 import { galleryMedia } from "../../../shared/mediaLibrary";
 import { Media } from "../components/media/Media";
 import { Placeholder } from "../components/media/Placeholder";
@@ -68,6 +68,7 @@ export function Gallery({ kind }: { kind: "image" | "video" }) {
           <div className="filters">
             <button
               className={filter === "all" ? "active" : ""}
+              aria-pressed={filter === "all"}
               onClick={() => {
                 setFilter("all");
                 setAlbum(undefined);
@@ -78,6 +79,7 @@ export function Gallery({ kind }: { kind: "image" | "video" }) {
             {filters.map((s) => (
               <button
                 className={filter === s ? "active" : ""}
+                aria-pressed={filter === s}
                 onClick={() => {
                   setFilter(s);
                   setAlbum(undefined);

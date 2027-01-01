@@ -1,5 +1,5 @@
 import styles from "./ReviewsSection.module.css";
-import { local } from "../../../../shared/content";
+import { local } from "../../../../shared/contentModel";
 import { usePublic } from "../../hooks/usePublic";
 import { SectionHead } from "../../components/ui/SectionHead";
 

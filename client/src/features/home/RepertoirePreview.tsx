@@ -1,7 +1,7 @@
 import styles from "./RepertoirePreview.module.css";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Music2 } from "lucide-react";
-import { categories, type CopyKey } from "../../../../shared/content";
+import { categories, type CopyKey } from "../../../../shared/contentModel";
 import { usePublic } from "../../hooks/usePublic";
 import { SectionHead } from "../../components/ui/SectionHead";
 

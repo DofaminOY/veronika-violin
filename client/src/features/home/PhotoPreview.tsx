@@ -1,3 +1,4 @@
+import { galleryMedia } from "../../../../shared/mediaLibrary";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { Placeholder } from "../../components/media/Placeholder";
@@ -7,9 +8,7 @@ import { SectionHead } from "../../components/ui/SectionHead";
 
 export function PhotoPreview() {
   const { doc, lang, t, href } = usePublic();
-  const photos = doc.media
-    .filter((m) => m.kind === "image" && !m.galleryHidden)
-    .slice(0, 3);
+  const photos = galleryMedia(doc.media, "image").slice(0, 3);
   return (
     <section className="section reveal">
       <div className="container">

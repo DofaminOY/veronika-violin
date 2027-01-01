@@ -1,27 +1,25 @@
-.gallery-tabs,
-:global(.filters) {
+.gallery-tabs {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 9px;
   margin: 0 auto 24px;
 }
-.gallery-tabs a,
-:global(.filters) button {
+.gallery-tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 9px 16px;
   border: 1px solid #4a424a;
-  background: transparent;
   color: var(--muted);
   font-size: var(--text-small);
 }
-.gallery-tabs a:global(.active),
-:global(.filters) button:global(.active) {
+.gallery-tabs a:global(.active) {
   border-color: var(--gold);
   color: var(--gold-light);
   background: #c7a66a12;
 }
-.gallery-tabs a:hover,
-:global(.filters) button:hover {
+.gallery-tabs a:hover {
   border-color: var(--gold);
 }
 .album-filter {

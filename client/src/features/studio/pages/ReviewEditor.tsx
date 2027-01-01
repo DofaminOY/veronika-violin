@@ -1,7 +1,7 @@
 import { useStudioText } from "../i18n/studioText";
 import { useState } from "react";
 import { Trash2, Plus } from "lucide-react";
-import { loc, type Language } from "../../../../../shared/content";
+import { loc, type Language } from "../../../../../shared/contentModel";
 import { newId } from "../utils/newId";
 import { useDraft } from "../hooks/useDraft";
 import { AdminButton } from "../ui/AdminButton";
@@ -10,7 +10,7 @@ import { Panel } from "../ui/Panel";
 import { LanguageTabs } from "../ui/LanguageTabs";
 
 export function ReviewEditor() {
-  const { tr, language: adminLanguage } = useStudioText();
+  const { tr } = useStudioText();
   const { draft, update } = useDraft();
   const [lang, setLang] = useState<Language>("de");
   return (

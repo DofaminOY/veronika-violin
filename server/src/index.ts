@@ -17,12 +17,12 @@ import {
   root,
   clientOrigin,
 } from "./config.js";
-import { initialize, getDoc, db } from "./db.js";
+import { initialize, getDoc, getPublicDoc, db } from "./db.js";
 import { pruneSecurity } from "./security.js";
 import { api, mediaRouter } from "./api.js";
 import { session } from "./session.js";
-import { getLanguage, publicRoutes } from "../../shared/routes.js";
-import { languages, text, validLanguage } from "../../shared/content.js";
+import { getLanguage, publicRoutes, pageTitle } from "../../shared/routes.js";
+import { languages, text } from "../../shared/content.js";
 const app = express();
 app.disable("x-powered-by");
 app.set("trust proxy", Number(process.env.TRUST_PROXY || 0));
@@ -108,14 +108,20 @@ else if (production)
   app.use(
     express.static(path.join(root, "dist/client"), {
       index: false,
-      immutable: true,
-      maxAge: "1d",
+      maxAge: "1h",
+      setHeaders(res, filename) {
+        if (filename.includes(path.sep + "assets" + path.sep))
+          res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+      },
     }),
   );
 const renderer = production
   ? await import(
       pathToFileURL(path.join(root, "dist/ssr/entry-server.js")).href
     )
+  : null;
+const productionTemplate = production
+  ? await fs.readFile(path.join(root, "dist/client/index.html"), "utf8")
   : null;
 app.get(/.*/, async (req, res) => {
   if (
@@ -141,46 +147,32 @@ app.get(/.*/, async (req, res) => {
     return;
   }
   const displayPath = preview ? req.path.replace(/^\/preview/, "") : req.path;
-  const doc = await getDoc(preview ? "draft" : "published"),
+  const doc = preview ? await getDoc("draft") : await getPublicDoc(),
     lang = getLanguage(displayPath);
   const state = { document: doc, preview };
-  const raw = await fs.readFile(
-    path.join(
-      root,
-      production ? "dist/client/index.html" : "client/index.html",
-    ),
-    "utf8",
-  );
+  const raw =
+    productionTemplate ??
+    (await fs.readFile(
+      path.join(
+        root,
+        production ? "dist/client/index.html" : "client/index.html",
+      ),
+      "utf8",
+    ));
   const template = vite
     ? await vite.transformIndexHtml(req.originalUrl, raw)
     : raw;
   const mod = renderer || (await vite!.ssrLoadModule("/src/entry-server.tsx"));
-  const html = isAdmin ? "" : mod.render(displayPath, state);
+  const search = new URL(req.originalUrl, appOrigin).search;
+  const html = isAdmin ? "" : mod.render(displayPath + search, state);
   const canonical = publicUrl + displayPath;
-  const seoTitle = text(doc, lang, "seoTitle"),
-    description = text(doc, lang, "seoDescription");
+  const description = text(doc, lang, "seoDescription");
   const segment = displayPath.split("/").slice(2).join("/");
-  const title =
-    segment && !isAdmin
-      ? ({
-          about: "About",
-          services: "Services",
-          "gallery/photos": "Photos",
-          "gallery/videos": "Videos",
-          repertoire: "Repertoire",
-          testimonials: "Testimonials",
-          faq: "FAQ",
-          contact: "Contact",
-          impressum: "Impressum",
-          privacy: "Privacy",
-        }[segment] || segment.split("/").pop()) +
-        " | " +
-        seoTitle
-      : seoTitle;
+  const title = pageTitle(doc, displayPath);
   const seo =
     preview || isAdmin
       ? '<meta name="robots" content="noindex,nofollow"><title>Veronika Studio</title>'
-      : `<title>${escapeXml(title)}</title><meta name="description" content="${escapeXml(description)}"><link rel="canonical" href="${escapeXml(canonical)}">${languages.map((l) => '<link rel="alternate" hreflang="' + l + '" href="' + escapeXml(publicUrl + "/" + l + (segment ? "/" + segment : "")) + '">').join("")}<link rel="alternate" hreflang="x-default" href="${escapeXml(publicUrl + "/de" + (segment ? "/" + segment : ""))}"><meta property="og:title" content="${escapeXml(title)}"><meta property="og:description" content="${escapeXml(description)}"><meta property="og:type" content="website">${doc.ogImage ? '<meta property="og:image" content="' + escapeXml(publicUrl + "/media/" + doc.ogImage) + '">' : ""}`;
+      : `${res.statusCode === 404 ? '<meta name="robots" content="noindex,nofollow">' : ""}<title>${escapeXml(title)}</title><meta name="description" content="${escapeXml(description)}"><link rel="canonical" href="${escapeXml(canonical)}">${languages.map((l) => '<link rel="alternate" hreflang="' + l + '" href="' + escapeXml(publicUrl + "/" + l + (segment ? "/" + segment : "")) + '">').join("")}<link rel="alternate" hreflang="x-default" href="${escapeXml(publicUrl + "/de" + (segment ? "/" + segment : ""))}"><meta property="og:title" content="${escapeXml(title)}"><meta property="og:description" content="${escapeXml(description)}"><meta property="og:type" content="website">${doc.ogImage ? '<meta property="og:image" content="' + escapeXml(publicUrl + "/media/" + doc.ogImage) + '">' : ""}`;
   // JSON is non-executable and "<" is escaped to prevent closing the script element.
   const initial = JSON.stringify(state)
     .replace(/</g, "\\u003c")
@@ -202,8 +194,21 @@ app.get(/.*/, async (req, res) => {
   );
 });
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
-  if (res.headersSent) return;
-  const e = err as { code?: string; message?: string; name?: string };
+  if (res.headersSent) return _next(err);
+  const e = err as {
+    code?: string;
+    message?: string;
+    name?: string;
+    type?: string;
+  };
+  if (e.type === "entity.too.large") {
+    res.status(413).json({ error: "FILE_TOO_LARGE" });
+    return;
+  }
+  if (e.type === "entity.parse.failed") {
+    res.status(400).json({ error: "INVALID_FIELDS" });
+    return;
+  }
   if (e instanceof ZodError) {
     res.status(400).json({ error: "INVALID_FIELDS" });
     return;
@@ -217,13 +222,20 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     "S3_NOT_CONFIGURED",
     "LIMIT_FILE_SIZE",
     "LIMIT_UNEXPECTED_FILE",
+    "LIMIT_PART_COUNT",
+    "LIMIT_FIELD_COUNT",
+    "LIMIT_FIELD_KEY",
+    "LIMIT_FIELD_VALUE",
+    "LIMIT_FILE_COUNT",
   ];
   if (e.code === "LIMIT_FILE_SIZE") {
     res.status(413).json({ error: "FILE_TOO_LARGE" });
     return;
   }
   if (known.includes(e.message || "") || known.includes(e.code || "")) {
-    res.status(400).json({ error: e.message || e.code });
+    res
+      .status(400)
+      .json({ error: e.code && known.includes(e.code) ? e.code : e.message });
     return;
   }
   console.error("Request failed", e.name || "Error", e.code || "");

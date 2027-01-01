@@ -1,7 +1,7 @@
 import styles from "./ServiceCards.module.css";
 import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
-import { findMedia, services, serviceKey } from "../../../../shared/content";
+import { findMedia, services, serviceKey } from "../../../../shared/contentModel";
 import { PhotoMedia } from "../../components/media/PhotoMedia";
 import { usePublic } from "../../hooks/usePublic";
 
@@ -9,7 +9,7 @@ export function ServiceCards() {
   const { doc, lang, t, href } = usePublic();
   return (
     <div className="service-grid">
-      {services.map((s, i) => (
+      {services.map((s) => (
         <article className={styles["service-card"]} key={s}>
           <div className={styles["service-image"]}>
             <PhotoMedia

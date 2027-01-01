@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { SiteDocument } from "../../../shared/content";
+import type { SiteDocument } from "../../../shared/contentModel";
 export interface Auth {
   email: string;
   csrf: string;

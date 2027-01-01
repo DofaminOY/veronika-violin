@@ -1,5 +1,6 @@
 .portrait-caption {
   position: absolute;
+  pointer-events: none;
   bottom: 25px;
   left: 30px;
   color: var(--cream);
@@ -27,7 +28,4 @@
   :global(.body-copy) {
     margin: 15px auto 20px;
   }
-}
-.portrait-caption {
-  pointer-events: none;
 }
